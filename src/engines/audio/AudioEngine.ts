@@ -15,7 +15,7 @@ export class AudioEngine {
 
   private isRunning: boolean = false;
   private currentMode: SoundMode = 'mute';
-  private currentMantra: MantraMode = 'om';
+  private currentMantra: MantraMode = 'off';
   private masterVolume: number = 0.85;
 
   private tanpuraTimerId: number | null = null;
@@ -143,6 +143,7 @@ export class AudioEngine {
     } else {
       this.isRunning = true;
       this.bellGain.gain.linearRampToValueAtTime(0.85, now + fade);
+      this.stopMantraLoop();
 
       if (mode === 'om-136') {
         this.omGain.gain.linearRampToValueAtTime(0.60, now + fade);
@@ -152,14 +153,14 @@ export class AudioEngine {
         this.tanpuraGain.gain.linearRampToValueAtTime(0.60, now + fade);
         this.pluckTanpuraString(136.10 * 1.5);
       } else if (mode === 'singing-bowl') {
-        this.omGain.gain.linearRampToValueAtTime(0.12, now + fade);
+        this.omGain.gain.linearRampToValueAtTime(0.14, now + fade);
         this.tanpuraGain.gain.linearRampToValueAtTime(0, now + fade);
         this.playTibetanBowl(136.10);
-      }
-
-      // Resume cyclic instrument strike for active mantra
-      if (this.currentMantra !== 'off') {
-        this.startMantraLoop(this.currentMantra);
+        this.mantraLoopTimerId = window.setInterval(() => {
+          if (this.currentMode === 'singing-bowl') {
+            this.playTibetanBowl(136.10);
+          }
+        }, 16000);
       }
     }
 

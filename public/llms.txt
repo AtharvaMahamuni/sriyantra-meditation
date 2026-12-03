@@ -5,7 +5,8 @@
 Sri Yantra Meditation (https://sriyantrameditation.com) is an open web utility and educational authority engineered by Atharva Mahamuni (@athmatwt). It combines high-precision Canvas sacred geometry rendering (60 FPS), W3C Screen Wake Lock API, and Web Audio API procedural synthesis (Om 136.1 Hz Cosmic Octave, Tanpura, Tibetan Singing Bowl bells).
 
 ## Core Pages
-- [Live Meditation Visualizer](https://sriyantrameditation.com/): Full-screen rotating Sri Yantra with 4 meditative atmospheres (Cosmic Galaxy, Divine Light, Quantum Atoms, Zen Void), glowing Sanskrit mantras, and procedural audio.
+- [Live Meditation Visualizer](https://sriyantrameditation.com/): Distraction-free, full-screen rotating Sri Yantra with 136.1 Hz Om & ambient soundscapes, adjustable line solidness, and wake lock.
+- [Sri Yantra Images, Diagrams & Posters](https://sriyantrameditation.com/sri-yantra-images/): Download custom high-resolution 4K posters, labeled architectural diagrams, mandala wallpapers, and mathematically exact tattoo stencils in PNG and SVG.
 - [Sacred Geometry & Concurrency Guide](https://sriyantrameditation.com/geometry/): The mathematical architecture of the 9 primary interlocking triangles, 43 secondary triangles, 9 Avaranas, and the geometric concurrency problem.
 - [How to Meditate on Sri Yantra](https://sriyantrameditation.com/meditation/): Step-by-step Bindu Trataka gazing meditation, Srishti Krama vs Samhara Krama, and physiological brainwave benefits (Alpha/Theta induction, DMN reduction).
 - [Sri Yantra Vastu & Placement Guide](https://sriyantrameditation.com/vastu/): Directions (North-East / Ishan Kon), placement in home temple or study, Friday Prana Pratishtha activation rituals, and dos & don'ts.

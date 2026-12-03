@@ -7,71 +7,23 @@ import { url } from '../lib/site';
   <!-- Interactive HTML5 Canvas Layer -->
   <canvas id="sri-yantra-canvas" aria-label="Interactive Sri Yantra Visualizer"></canvas>
 
-  <!-- Floating Minimal Header Over Visualizer -->
+  <!-- Minimal Floating Top Bar (Auto-hides on idle) -->
   <header class="zen-top-bar" id="zen-top-bar">
     <div class="top-bar-brand">
       <span class="pulse-indicator"></span>
       <span class="top-title">Sri Yantra Meditation</span>
-      <span class="freq-tag" id="header-sound-tag">136.1 Hz Cosmic Om</span>
     </div>
 
-    <nav class="top-nav">
+    <nav class="top-nav" aria-label="Primary Sections">
+      <a href={url("/sri-yantra-images/")} class="top-nav-link">Posters & Images</a>
       <a href="#layers-explorer" class="top-nav-link">3D Layers</a>
       <a href={url("/geometry/")} class="top-nav-link">Geometry</a>
-      <a href={url("/meditation/")} class="top-nav-link">How to Meditate</a>
-      <a href={url("/vastu/")} class="top-nav-link">Vastu & Placement</a>
-      <a href={url("/materials/")} class="top-nav-link">Sphatik Guide</a>
+      <a href={url("/meditation/")} class="top-nav-link">Guide</a>
       <a href={url("/faq/")} class="top-nav-link">FAQ</a>
     </nav>
   </header>
 
-  <!-- Left Lateral HUD: Sound & Acoustic Frequency Monitor (Out of Sight from Central Yantra) -->
-  <aside class="lateral-hud lateral-hud-left" id="lateral-sound-hud" aria-label="Acoustic Sound Resonance Monitor">
-    <div class="hud-glass-card">
-      <div class="sound-wave-header">
-        <div class="sound-wave-bars" id="hud-sound-wave" aria-hidden="true">
-          <span class="bar bar-1"></span>
-          <span class="bar bar-2"></span>
-          <span class="bar bar-3"></span>
-          <span class="bar bar-4"></span>
-          <span class="bar bar-5"></span>
-        </div>
-        <span class="hud-eyebrow" id="hud-sound-status">Sound Resonance</span>
-      </div>
-
-      <div class="hud-sound-name" id="hud-sound-name">136.10 Hz Cosmic Om</div>
-      <div class="hud-sound-desc" id="hud-sound-desc">Earth Year / C#3 Warm Cosmic Resonance</div>
-
-      <button id="hud-sound-toggle-btn" class="hud-action-pill" title="Toggle Sound / Unmute">
-        <span class="sound-dot"></span>
-        <span id="hud-toggle-label">Tap Anywhere to Play</span>
-      </button>
-    </div>
-  </aside>
-
-  <!-- Right Lateral HUD: Sacred Mantra & Breath Guide (Out of Sight from Central Yantra) -->
-  <aside class="lateral-hud lateral-hud-right" id="lateral-mantra-hud" aria-label="Sacred Mantra and Pranayama Breath Guide">
-    <div class="hud-glass-card">
-      <div class="mantra-glyph-container">
-        <span class="mantra-glowing-glyph" id="hud-mantra-glyph">ॐ</span>
-      </div>
-
-      <div class="mantra-text-details">
-        <div class="hud-eyebrow" id="hud-mantra-type">Sacred Seed Syllable</div>
-        <div class="hud-mantra-title" id="hud-mantra-title">OM (Pranava)</div>
-        <div class="hud-mantra-meaning" id="hud-mantra-meaning">The primordial sound of cosmic creation and absolute stillness.</div>
-      </div>
-
-      <div class="hud-divider"></div>
-
-      <div class="hud-breath-section">
-        <div class="hud-eyebrow">Pranayama Phase</div>
-        <div class="breath-indicator" id="breath-state">Inhale • Expand Awareness</div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Bottom Floating Zen Dock Controls -->
+  <!-- Minimal Bottom Floating Control Pill -->
   <ZenControlsBar />
 </div>
 
@@ -79,7 +31,7 @@ import { url } from '../lib/site';
   import { SceneManager } from '../engines/visual/SceneManager';
   import { AudioEngine, type AudioEngineState } from '../engines/audio/AudioEngine';
   import { WakeLockManager } from '../engines/session/WakeLockManager';
-  import type { MantraMode, SoundMode } from '../types';
+  import type { AtmosphereId, SoundMode } from '../types';
 
   class MeditationApp {
     private sceneManager: SceneManager;
@@ -89,57 +41,10 @@ import { url } from '../lib/site';
 
     private dockContainer: HTMLElement | null = null;
     private topBar: HTMLElement | null = null;
-    private leftHud: HTMLElement | null = null;
-    private rightHud: HTMLElement | null = null;
     private viewport: HTMLElement | null = null;
 
     private hasUserInteracted: boolean = false;
-
-    private static readonly MANTRA_INFO: Record<string, { glyph: string; title: string; meaning: string; type: string }> = {
-      'om': {
-        glyph: 'ॐ',
-        title: 'OM (Pranava)',
-        meaning: 'Primordial cosmic vibration • 136.10 Hz Tibetan Bronze Singing Bowl with 9s natural decay.',
-        type: '136.1 Hz Tibetan Bowl'
-      },
-      'shreem': {
-        glyph: 'श्रीं',
-        title: 'SHREEM (Maha Lakshmi)',
-        meaning: 'Divine abundance & grace • 432 Hz Quartz Crystal Singing Bowl with Bronze Tingsha shimmer.',
-        type: '432 Hz Quartz Crystal'
-      },
-      'sri-matre': {
-        glyph: 'ॐ ऐं ह्रीं श्रीं',
-        title: 'SRI VIDYA MAHA CHIME',
-        meaning: 'Tripurasundari invocation • 528 Hz Solfeggio Temple Triad (528 Hz + 396 Hz + 264 Hz).',
-        type: '528 Hz Temple Solfeggio'
-      },
-      'off': {
-        glyph: '·',
-        title: 'PURE SILENCE',
-        meaning: 'Unbroken contemplation of the supreme center Bindu in pure unconditioned silence.',
-        type: 'Bindu Trataka'
-      }
-    };
-
-    private static readonly SOUND_INFO: Record<string, { title: string; desc: string }> = {
-      'om-136': {
-        title: '136.10 Hz Cosmic Om',
-        desc: 'Earth Year / C#3 Cosmic Foundation Drone with 16s Breathing Modulation'
-      },
-      'om-tanpura': {
-        title: 'Om + Tanpura Shimmer',
-        desc: 'Cosmic Drone with 4-String Plucked Indian Tanpura (Pa - Sa - Sa - Sa)'
-      },
-      'singing-bowl': {
-        title: 'Tibetan Singing Bowl',
-        desc: 'Hand-hammered Bronze Singing Bowl with Inharmonic Rim Harmonics'
-      },
-      'mute': {
-        title: 'Sound Muted',
-        desc: 'Silent Meditation • Tap anywhere to activate audio'
-      }
-    };
+    private isMotionActive: boolean = true;
 
     constructor() {
       const canvas = document.getElementById('sri-yantra-canvas') as HTMLCanvasElement;
@@ -151,15 +56,12 @@ import { url } from '../lib/site';
 
       this.dockContainer = document.getElementById('zen-dock-container');
       this.topBar = document.getElementById('zen-top-bar');
-      this.leftHud = document.getElementById('lateral-sound-hud');
-      this.rightHud = document.getElementById('lateral-mantra-hud');
       this.viewport = document.getElementById('meditation-viewport');
 
       this.initEventListeners();
       this.initAudioGestures();
       this.initWakeLock();
       this.initIdleHiding();
-      this.initBreathingText();
       this.initFullscreenHandler();
     }
 
@@ -174,8 +76,8 @@ import { url } from '../lib/site';
       this.wakeLock.onChange((active) => {
         if (wlBtn) {
           wlBtn.classList.toggle('active', active);
-          const ind = wlBtn.querySelector('.status-indicator');
-          if (ind) (ind as HTMLElement).style.backgroundColor = active ? '#2ed573' : '#a09c92';
+          const ind = wlBtn.querySelector('.status-indicator') as HTMLElement | null;
+          if (ind) ind.style.backgroundColor = active ? '#2ed573' : '#a09c92';
         }
       });
 
@@ -186,7 +88,6 @@ import { url } from '../lib/site';
     }
 
     private initAudioGestures(): void {
-      // Browser Autoplay Policy: Unlock AudioContext on first user interaction anywhere
       const unlockAudio = async () => {
         if (this.hasUserInteracted) return;
         this.hasUserInteracted = true;
@@ -205,44 +106,21 @@ import { url } from '../lib/site';
       document.addEventListener('pointerdown', unlockAudio);
       document.addEventListener('keydown', unlockAudio);
 
-      // HUD Lateral Sound Button Toggle
-      const hudSoundBtn = document.getElementById('hud-sound-toggle-btn');
-      hudSoundBtn?.addEventListener('click', async (e) => {
+      const soundToggleBtn = document.getElementById('sound-toggle-btn');
+      soundToggleBtn?.addEventListener('click', async (e) => {
         e.stopPropagation();
         this.hasUserInteracted = true;
         const isPlaying = await this.audioEngine.toggleMute();
         this.syncSoundSelectorUI(isPlaying ? 'om-136' : 'mute');
       });
 
-      // Subscribe to AudioEngine state updates
       this.audioEngine.onStateChange((state) => {
-        this.updateSoundHUD(state);
+        this.updateSoundIndicator(state);
       });
     }
 
     private initEventListeners(): void {
-      // Scene Dropdown
-      const sceneSelect = document.getElementById('select-scene') as HTMLSelectElement | null;
-      sceneSelect?.addEventListener('change', (e) => {
-        e.stopPropagation();
-        const sceneId = sceneSelect.value as any;
-        if (sceneId) this.sceneManager.switchAtmosphere(sceneId);
-      });
-
-      // Sacred Mantra Dropdown: triggers visual mantra, right HUD, and authentic vocal chanting!
-      const mantraSelect = document.getElementById('select-mantra') as HTMLSelectElement | null;
-      mantraSelect?.addEventListener('change', async (e) => {
-        e.stopPropagation();
-        this.hasUserInteracted = true;
-        const mantra = mantraSelect.value as MantraMode;
-        if (mantra) {
-          this.sceneManager.setMantra(mantra);
-          await this.audioEngine.setMantraMode(mantra);
-          this.updateMantraHUD(mantra);
-        }
-      });
-
-      // Sound Mode Dropdown
+      // Sound selector (136.1 Hz Om & Ambient options)
       const soundSelect = document.getElementById('select-sound') as HTMLSelectElement | null;
       soundSelect?.addEventListener('change', async (e) => {
         e.stopPropagation();
@@ -251,44 +129,34 @@ import { url } from '../lib/site';
         if (soundMode) await this.audioEngine.setMode(soundMode);
       });
 
-      // Palette Dropdown (Colors)
-      const paletteSelect = document.getElementById('select-palette') as HTMLSelectElement | null;
-      paletteSelect?.addEventListener('change', (e) => {
+      // Atmosphere selector (Galaxy / Divine Rays / Pure Void)
+      const sceneSelect = document.getElementById('select-scene') as HTMLSelectElement | null;
+      sceneSelect?.addEventListener('change', (e) => {
         e.stopPropagation();
-        const palette = paletteSelect.value as any;
-        if (palette) this.sceneManager.setPalette(palette);
+        const sceneId = sceneSelect.value as AtmosphereId;
+        if (sceneId) this.sceneManager.switchAtmosphere(sceneId);
       });
 
-      // Motion Style Dropdown
-      const motionSelect = document.getElementById('select-motion') as HTMLSelectElement | null;
-      motionSelect?.addEventListener('change', (e) => {
+      // Line Solidness slider (15% -> 100%)
+      const solidnessSlider = document.getElementById('line-solidness-slider') as HTMLInputElement | null;
+      const solidnessReadout = document.getElementById('line-solidness-val');
+      solidnessSlider?.addEventListener('input', (e) => {
         e.stopPropagation();
-        const motion = motionSelect.value as any;
-        if (motion) this.sceneManager.setMotionStyle(motion);
+        const pct = parseInt(solidnessSlider.value || '40', 10);
+        this.sceneManager.setLineSolidness(pct / 100);
+        if (solidnessReadout) solidnessReadout.textContent = `${pct}%`;
       });
 
-      // Speed Dropdown
-      const speedSelect = document.getElementById('select-speed') as HTMLSelectElement | null;
-      speedSelect?.addEventListener('change', (e) => {
+      // Gentle Rotation / Still Trataka toggle
+      const motionBtn = document.getElementById('toggle-motion-btn');
+      const motionLabel = document.getElementById('motion-btn-label');
+      motionBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
-        const speedVal = parseFloat(speedSelect.value || '1.0');
-        this.sceneManager.setRotationSpeed(speedVal);
-      });
-
-      // Show / Hide Sri Yantra Toggle Button
-      const yantraBtn = document.getElementById('toggle-yantra-btn');
-      yantraBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isVisible = this.sceneManager.toggleYantra();
-        yantraBtn.classList.toggle('active', isVisible);
-        yantraBtn.setAttribute('title', isVisible ? 'Hide Sri Yantra Sacred Geometry' : 'Show Sri Yantra Sacred Geometry');
-      });
-
-      // 4K Wallpaper Download
-      const dlBtn = document.getElementById('download-wallpaper-btn');
-      dlBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.sceneManager.downloadWallpaper();
+        this.isMotionActive = !this.isMotionActive;
+        this.sceneManager.setMotionStyle(this.isMotionActive ? 'alternating' : 'still');
+        motionBtn.classList.toggle('active', this.isMotionActive);
+        motionBtn.setAttribute('aria-pressed', String(this.isMotionActive));
+        if (motionLabel) motionLabel.textContent = this.isMotionActive ? 'Rotate' : 'Still';
       });
 
       // Fullscreen Toggle
@@ -296,7 +164,7 @@ import { url } from '../lib/site';
       fsBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
         if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(err => {
+          document.documentElement.requestFullscreen().catch((err) => {
             console.warn('[SriYantra] Fullscreen error:', err);
           });
         } else {
@@ -305,68 +173,17 @@ import { url } from '../lib/site';
       });
     }
 
-    private updateSoundHUD(state: AudioEngineState): void {
-      const info = MeditationApp.SOUND_INFO[state.mode] || MeditationApp.SOUND_INFO['om-136'];
-      const nameEl = document.getElementById('hud-sound-name');
-      const descEl = document.getElementById('hud-sound-desc');
-      const tagEl = document.getElementById('header-sound-tag');
-      const waveEl = document.getElementById('hud-sound-wave');
-      const toggleLabel = document.getElementById('hud-toggle-label');
-      const toggleBtn = document.getElementById('hud-sound-toggle-btn');
-
-      if (nameEl) nameEl.textContent = info.title;
-      if (descEl) descEl.textContent = info.desc;
-      if (tagEl) tagEl.textContent = info.title;
-
+    private updateSoundIndicator(state: AudioEngineState): void {
+      const soundToggleBtn = document.getElementById('sound-toggle-btn');
       const isPlaying = state.isRunning && state.mode !== 'mute';
-
-      if (waveEl) waveEl.classList.toggle('animating', isPlaying);
-      if (toggleBtn) toggleBtn.classList.toggle('active', isPlaying);
-
-      if (toggleLabel) {
-        toggleLabel.textContent = isPlaying ? 'Active • Tap to Mute' : 'Tap to Listen';
-      }
-
-      // Sync select dropdowns
+      soundToggleBtn?.classList.toggle('playing', isPlaying);
       this.syncSoundSelectorUI(state.mode);
-      this.syncMantraSelectorUI(state.mantra);
-    }
-
-    private updateMantraHUD(mantra: MantraMode): void {
-      const info = MeditationApp.MANTRA_INFO[mantra] || MeditationApp.MANTRA_INFO['om'];
-      const glyphEl = document.getElementById('hud-mantra-glyph');
-      const typeEl = document.getElementById('hud-mantra-type');
-      const titleEl = document.getElementById('hud-mantra-title');
-      const meaningEl = document.getElementById('hud-mantra-meaning');
-
-      if (glyphEl) {
-        glyphEl.style.opacity = '0';
-        glyphEl.style.transform = 'scale(0.85)';
-        setTimeout(() => {
-          glyphEl.textContent = info.glyph;
-          glyphEl.style.opacity = '1';
-          glyphEl.style.transform = 'scale(1)';
-        }, 200);
-      }
-
-      if (typeEl) typeEl.textContent = info.type;
-      if (titleEl) titleEl.textContent = info.title;
-      if (meaningEl) meaningEl.textContent = info.meaning;
-
-      this.syncMantraSelectorUI(mantra);
     }
 
     private syncSoundSelectorUI(mode: SoundMode): void {
       const soundSelect = document.getElementById('select-sound') as HTMLSelectElement | null;
       if (soundSelect && soundSelect.value !== mode) {
         soundSelect.value = mode;
-      }
-    }
-
-    private syncMantraSelectorUI(mantra: MantraMode): void {
-      const mantraSelect = document.getElementById('select-mantra') as HTMLSelectElement | null;
-      if (mantraSelect && mantraSelect.value !== mantra) {
-        mantraSelect.value = mantra;
       }
     }
 
@@ -388,8 +205,6 @@ import { url } from '../lib/site';
       const showUI = () => {
         this.dockContainer?.classList.remove('idle-hidden');
         this.topBar?.classList.remove('idle-hidden');
-        this.leftHud?.classList.remove('idle-hidden');
-        this.rightHud?.classList.remove('idle-hidden');
         this.viewport?.classList.remove('cursor-hidden');
         document.body.classList.remove('cursor-hidden');
 
@@ -397,8 +212,6 @@ import { url } from '../lib/site';
         this.idleTimer = window.setTimeout(() => {
           this.dockContainer?.classList.add('idle-hidden');
           this.topBar?.classList.add('idle-hidden');
-          this.leftHud?.classList.add('idle-hidden');
-          this.rightHud?.classList.add('idle-hidden');
           this.viewport?.classList.add('cursor-hidden');
           document.body.classList.add('cursor-hidden');
         }, 3400);
@@ -408,28 +221,6 @@ import { url } from '../lib/site';
       window.addEventListener('keydown', showUI, { passive: true });
       window.addEventListener('touchstart', showUI, { passive: true });
       showUI();
-    }
-
-    private initBreathingText(): void {
-      const textEl = document.getElementById('breath-state');
-      if (!textEl) return;
-
-      const states = [
-        'Inhale • Expand Awareness',
-        'Hold • Stillness at Bindu',
-        'Exhale • Dissolve Ego',
-        'Rest • Pure Consciousness'
-      ];
-
-      let idx = 0;
-      setInterval(() => {
-        idx = (idx + 1) % states.length;
-        textEl.style.opacity = '0';
-        setTimeout(() => {
-          textEl.textContent = states[idx];
-          textEl.style.opacity = '1';
-        }, 400);
-      }, 4000);
     }
   }
 
@@ -443,7 +234,7 @@ import { url } from '../lib/site';
 <style>
   .meditation-viewport {
     position: relative;
-    width: 100vw;
+    width: 100%;
     height: 100vh;
     min-height: 100vh;
     overflow: hidden !important;
@@ -456,13 +247,11 @@ import { url } from '../lib/site';
     display: none;
   }
 
-  /* Hide mouse cursor during idle inactivity */
   .meditation-viewport.cursor-hidden,
   :global(body.cursor-hidden) {
     cursor: none !important;
   }
 
-  /* Prevent side scroll in fullscreen & OLED True Black */
   :global(html.is-fullscreen-locked),
   :global(body.is-fullscreen-locked),
   :global(html.is-fullscreen-locked .meditation-viewport),
@@ -493,7 +282,6 @@ import { url } from '../lib/site';
     touch-action: none;
   }
 
-  /* Header Bar */
   .zen-top-bar {
     position: absolute;
     top: 1.5rem;
@@ -504,12 +292,12 @@ import { url } from '../lib/site';
     justify-content: space-between;
     z-index: 30;
     pointer-events: auto;
-    transition: opacity 0.5s var(--ease-calm), transform 0.5s var(--ease-calm);
+    transition: opacity 0.45s var(--ease-calm), transform 0.45s var(--ease-calm);
   }
 
   .zen-top-bar.idle-hidden {
     opacity: 0;
-    transform: translateY(-16px);
+    transform: translateY(-14px);
     pointer-events: none;
   }
 
@@ -534,24 +322,13 @@ import { url } from '../lib/site';
     letter-spacing: -0.01em;
   }
 
-  .freq-tag {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    color: var(--color-zen-gold);
-    background-color: rgba(200, 149, 71, 0.15);
-    padding: 0.15rem 0.5rem;
-    border-radius: 4px;
-    letter-spacing: 0.04em;
-    border: 1px solid rgba(200, 149, 71, 0.25);
-  }
-
   .top-nav {
     display: none;
     align-items: center;
     gap: 1.5rem;
   }
 
-  @media (min-width: 860px) {
+  @media (min-width: 820px) {
     .top-nav {
       display: flex;
     }
@@ -565,206 +342,5 @@ import { url } from '../lib/site';
 
   .top-nav-link:hover {
     color: #ffffff;
-  }
-
-  /* Lateral HUD Containers: Positioned at Left and Right Margins, completely out of sight of the central yantra */
-  .lateral-hud {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 25;
-    pointer-events: auto;
-    transition: opacity 0.5s var(--ease-calm), transform 0.5s var(--ease-calm);
-  }
-
-  .lateral-hud.idle-hidden {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .lateral-hud-left {
-    left: 2rem;
-  }
-
-  .lateral-hud-left.idle-hidden {
-    transform: translateY(-50%) translateX(-20px);
-  }
-
-  .lateral-hud-right {
-    right: 2rem;
-  }
-
-  .lateral-hud-right.idle-hidden {
-    transform: translateY(-50%) translateX(20px);
-  }
-
-  @media (max-width: 960px) {
-    .lateral-hud {
-      display: none; /* Hide side HUDs on smaller screens to keep screen 100% focused */
-    }
-  }
-
-  .hud-glass-card {
-    background-color: rgba(18, 17, 15, 0.78);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    padding: 1rem 1.15rem;
-    width: 230px;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-  }
-
-  .sound-wave-header {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-
-  .sound-wave-bars {
-    display: flex;
-    align-items: flex-end;
-    gap: 3px;
-    height: 14px;
-  }
-
-  .sound-wave-bars .bar {
-    width: 3px;
-    height: 4px;
-    background-color: var(--color-primary);
-    border-radius: 2px;
-    transition: height 0.2s ease;
-  }
-
-  .sound-wave-bars.animating .bar-1 { animation: soundBar 1.2s ease-in-out infinite alternate; }
-  .sound-wave-bars.animating .bar-2 { animation: soundBar 0.9s ease-in-out infinite alternate 0.2s; }
-  .sound-wave-bars.animating .bar-3 { animation: soundBar 1.4s ease-in-out infinite alternate 0.4s; }
-  .sound-wave-bars.animating .bar-4 { animation: soundBar 1.0s ease-in-out infinite alternate 0.1s; }
-  .sound-wave-bars.animating .bar-5 { animation: soundBar 1.3s ease-in-out infinite alternate 0.3s; }
-
-  @keyframes soundBar {
-    0% { height: 3px; opacity: 0.5; }
-    50% { height: 14px; opacity: 1; }
-    100% { height: 6px; opacity: 0.7; }
-  }
-
-  .hud-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-zen-body);
-  }
-
-  .hud-sound-name {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-zen-ink);
-    letter-spacing: -0.01em;
-  }
-
-  .hud-sound-desc {
-    font-size: 0.6875rem;
-    color: var(--color-zen-body);
-    line-height: 1.4;
-  }
-
-  .hud-action-pill {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    margin-top: 0.25rem;
-    background-color: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 9999px;
-    padding: 0.3rem 0.65rem;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    color: var(--color-zen-ink);
-    cursor: pointer;
-    transition: all 0.2s var(--ease-calm);
-  }
-
-  .hud-action-pill:hover {
-    background-color: rgba(245, 78, 0, 0.15);
-    border-color: rgba(245, 78, 0, 0.35);
-  }
-
-  .hud-action-pill.active {
-    background-color: rgba(245, 78, 0, 0.18);
-    border-color: rgba(245, 78, 0, 0.4);
-    color: #ffb74d;
-  }
-
-  .sound-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: var(--color-primary);
-  }
-
-  .hud-action-pill.active .sound-dot {
-    background-color: #2ed573;
-    box-shadow: 0 0 6px #2ed573;
-  }
-
-  /* Right Lateral HUD (Mantra & Pranayama) */
-  .mantra-glyph-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 52px;
-  }
-
-  .mantra-glowing-glyph {
-    font-family: 'Noto Sans Devanagari', 'Martel Sans', serif, sans-serif;
-    font-size: 2.5rem;
-    font-weight: 700;
-    color: #fff3d6;
-    text-shadow: 0 0 20px rgba(245, 78, 0, 0.65), 0 0 40px rgba(255, 183, 77, 0.35);
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .mantra-text-details {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-  }
-
-  .hud-mantra-title {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--color-zen-ink);
-    letter-spacing: 0.02em;
-  }
-
-  .hud-mantra-meaning {
-    font-size: 0.6875rem;
-    color: var(--color-zen-body);
-    line-height: 1.35;
-  }
-
-  .hud-divider {
-    width: 100%;
-    height: 1px;
-    background-color: rgba(255, 255, 255, 0.08);
-    margin: 0.2rem 0;
-  }
-
-  .hud-breath-section {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .breath-indicator {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
-    color: var(--color-primary);
-    transition: opacity 0.4s ease-in-out;
   }
 </style>

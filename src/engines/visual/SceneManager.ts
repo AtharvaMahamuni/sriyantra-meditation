@@ -20,12 +20,13 @@ export class SceneManager {
 
   public state: VisualState = {
     atmosphere: 'galaxy',
-    mantra: 'om',
+    mantra: 'off',
     breathing: 'tidal-16',
     motionStyle: 'alternating',
     palette: 'cursor-gold',
-    rotationSpeed: 1.0,
+    rotationSpeed: 0.85,
     glowIntensity: 1.0,
+    lineSolidness: 0.40,
     depth3D: 1.0,
     showYantra: true,
     highlightAvarana: null,
@@ -105,6 +106,10 @@ export class SceneManager {
 
   public setDepth3D(depth: number): void {
     this.state.depth3D = depth;
+  }
+
+  public setLineSolidness(solidness: number): void {
+    this.state.lineSolidness = Math.max(0.1, Math.min(1.0, solidness));
   }
 
   private handleResize(): void {

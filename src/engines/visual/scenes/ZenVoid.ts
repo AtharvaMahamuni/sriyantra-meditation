@@ -82,6 +82,7 @@ export class ZenVoidScene implements IVisualScene {
       showYantra: state.showYantra ?? true,
       highlightAvarana: state.highlightAvarana,
       glowIntensity: state.glowIntensity * 0.95,
+      lineSolidness: state.lineSolidness ?? 0.40,
     });
   }
 

@@ -82,7 +82,42 @@ export interface Render3DOptions {
   paletteId?: PaletteId;
   highlightAvarana?: number | null;
   glowIntensity?: number;
+  lineSolidness?: number;
   showYantra?: boolean;
+}
+
+/**
+ * Scales an rgba(...) stroke color's alpha smoothly based on lineSolidness (0.15 -> 1.0).
+ * At 0.40 baseline, retains the default dissolved opacity; lower fades softly into cosmic darkness,
+ * higher approaches opaque solid linework (up to 0.98).
+ */
+export function scaleColorAlpha(rgba: string, solidness: number = 0.4): string {
+  const clamped = Math.max(0.1, Math.min(1.0, solidness));
+  const match = rgba.match(/^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)$/);
+  if (!match) return rgba;
+
+  const [, r, g, b, aStr] = match;
+  const baseAlpha = parseFloat(aStr);
+  const baseline = 0.4;
+
+  let nextAlpha: number;
+  if (clamped <= baseline) {
+    nextAlpha = baseAlpha * (clamped / baseline);
+  } else {
+    const t = (clamped - baseline) / (1.0 - baseline);
+    nextAlpha = baseAlpha + (0.98 - baseAlpha) * t;
+  }
+
+  return `rgba(${r}, ${g}, ${b}, ${Math.max(0.03, Math.min(1.0, nextAlpha)).toFixed(3)})`;
+}
+
+/**
+ * Computes stroke width scaled smoothly by lineSolidness (0.15 -> 1.0).
+ */
+export function computeLineWidth(baseWidth: number, solidness: number = 0.4): number {
+  const clamped = Math.max(0.1, Math.min(1.0, solidness));
+  const factor = 0.55 + clamped * 1.15; // 0.15 -> ~0.72x, 0.40 -> ~1.01x, 1.0 -> 1.70x
+  return baseWidth * factor;
 }
 
 export class SriYantraGeometry {
@@ -165,6 +200,7 @@ export class SriYantraGeometry {
       paletteId = 'cursor-gold',
       highlightAvarana = null,
       glowIntensity = 1.0,
+      lineSolidness = 0.40,
       showYantra = true,
     } = opts;
 
@@ -241,15 +277,19 @@ export class SriYantraGeometry {
       ctx.fill();
     }
 
-    // 2. LAYER 1: The Bhupura (Outer Earth Citadel with 4 T-Gates) - Soft Dissolve
+    const blurScale = lineSolidness > 0.65 ? Math.max(0.35, 1.35 - lineSolidness) : 1.0;
+
+    // 2. LAYER 1: The Bhupura (Outer Earth Citadel with 4 T-Gates)
     const isBhupuraActive = highlightAvarana === null || highlightAvarana === 1;
     if (isBhupuraActive) {
-      const bColor = highlightAvarana === 1 ? 'rgba(255, 255, 255, 0.75)' : colors.bhupura;
+      const bColor = highlightAvarana === 1
+        ? 'rgba(255, 255, 255, 0.85)'
+        : scaleColorAlpha(colors.bhupura, lineSolidness);
       const bZ = -38 * depth3D;
       ctx.strokeStyle = bColor;
-      ctx.lineWidth = 0.75;
+      ctx.lineWidth = computeLineWidth(0.75, lineSolidness);
       ctx.shadowColor = colors.lineGlow;
-      ctx.shadowBlur = 4 * glowIntensity;
+      ctx.shadowBlur = 4 * glowIntensity * blurScale;
 
       this.render3DBhupura(ctx, rBhupuraInner, bZ, angleBhupura, pitch, yaw, fov, cx, cy);
       this.render3DBhupura(ctx, rBhupuraMid, bZ + 2, angleBhupura, pitch, yaw, fov, cx, cy);
@@ -257,28 +297,30 @@ export class SriYantraGeometry {
     }
 
     // 3. LAYER 2: Outer Boundary Rings (3 Concentric Circles)
-    ctx.strokeStyle = colors.circles;
-    ctx.lineWidth = 0.55;
-    ctx.shadowBlur = 3 * glowIntensity;
+    ctx.strokeStyle = scaleColorAlpha(colors.circles, lineSolidness);
+    ctx.lineWidth = computeLineWidth(0.55, lineSolidness);
+    ctx.shadowBlur = 3 * glowIntensity * blurScale;
     const outerCirclesZ = -28 * depth3D;
     for (let i = 0; i < 3; i++) {
       this.render3DCircle(ctx, rOuterCircles + i * (R * 0.015), outerCirclesZ + i * 2, angleOuterCircles, pitch, yaw, fov, cx, cy);
     }
 
-    // 4. LAYER 3: 16-Petal Lotus (Shodasha Dala Padma) - Translucent Petals
+    // 4. LAYER 3: 16-Petal Lotus (Shodasha Dala Padma)
     const isLotus16Active = highlightAvarana === null || highlightAvarana === 2;
     if (isLotus16Active) {
-      ctx.strokeStyle = highlightAvarana === 2 ? 'rgba(255, 255, 255, 0.8)' : colors.lotus16;
-      ctx.lineWidth = highlightAvarana === 2 ? 1.3 : 0.70;
+      ctx.strokeStyle = highlightAvarana === 2
+        ? 'rgba(255, 255, 255, 0.85)'
+        : scaleColorAlpha(colors.lotus16, lineSolidness);
+      ctx.lineWidth = highlightAvarana === 2 ? 1.3 : computeLineWidth(0.70, lineSolidness);
       ctx.shadowColor = colors.lineGlow;
-      ctx.shadowBlur = 5 * glowIntensity;
+      ctx.shadowBlur = 5 * glowIntensity * blurScale;
       this.render3DLotus(ctx, 16, rMidCircles * 1.01, rLotus16, -18 * depth3D, angleLotus16, pitch, yaw, fov, cx, cy);
     }
 
     // 5. LAYER 4: Middle Boundary Rings (3 Concentric Circles)
-    ctx.strokeStyle = colors.circles;
-    ctx.lineWidth = 0.55;
-    ctx.shadowBlur = 3 * glowIntensity;
+    ctx.strokeStyle = scaleColorAlpha(colors.circles, lineSolidness);
+    ctx.lineWidth = computeLineWidth(0.55, lineSolidness);
+    ctx.shadowBlur = 3 * glowIntensity * blurScale;
     const midCirclesZ = -8 * depth3D;
     for (let i = 0; i < 3; i++) {
       this.render3DCircle(ctx, rMidCircles + i * (R * 0.012), midCirclesZ + i * 2, angleMidCircles, pitch, yaw, fov, cx, cy);
@@ -287,23 +329,25 @@ export class SriYantraGeometry {
     // 6. LAYER 5: 8-Petal Lotus (Ashta Dala Padma)
     const isLotus8Active = highlightAvarana === null || highlightAvarana === 3;
     if (isLotus8Active) {
-      ctx.strokeStyle = highlightAvarana === 3 ? 'rgba(255, 255, 255, 0.8)' : colors.lotus8;
-      ctx.lineWidth = highlightAvarana === 3 ? 1.4 : 0.75;
+      ctx.strokeStyle = highlightAvarana === 3
+        ? 'rgba(255, 255, 255, 0.85)'
+        : scaleColorAlpha(colors.lotus8, lineSolidness);
+      ctx.lineWidth = highlightAvarana === 3 ? 1.4 : computeLineWidth(0.75, lineSolidness);
       ctx.shadowColor = colors.lineGlow;
-      ctx.shadowBlur = 5 * glowIntensity;
+      ctx.shadowBlur = 5 * glowIntensity * blurScale;
       this.render3DLotus(ctx, 8, rInnerCircles * 1.01, rLotus8, 2 * depth3D, angleLotus8, pitch, yaw, fov, cx, cy);
     }
 
     // 7. LAYER 6: Inner Concentric Circles (Mekhala)
-    ctx.strokeStyle = colors.circles;
-    ctx.lineWidth = 0.55;
-    ctx.shadowBlur = 3 * glowIntensity;
+    ctx.strokeStyle = scaleColorAlpha(colors.circles, lineSolidness);
+    ctx.lineWidth = computeLineWidth(0.55, lineSolidness);
+    ctx.shadowBlur = 3 * glowIntensity * blurScale;
     const innerCirclesZ = 10 * depth3D;
     for (let i = 0; i < 3; i++) {
       this.render3DCircle(ctx, rInnerCircles + i * (R * 0.01), innerCirclesZ + i * 2, angleInnerCircles, pitch, yaw, fov, cx, cy);
     }
 
-    // 8. LAYERS 7 & 8: The 9 Primary Interlocking Triangles (Delicate Luminous Hairlines)
+    // 8. LAYERS 7 & 8: The 9 Primary Interlocking Triangles
     for (let i = 0; i < this.TRIANGLES.length; i++) {
       const tri = this.TRIANGLES[i];
       const isCentral = tri.id === 'D5';
@@ -311,21 +355,21 @@ export class SriYantraGeometry {
 
       let strokeColor: string;
       if (isCentral) {
-        strokeColor = colors.trikona;
+        strokeColor = scaleColorAlpha(colors.trikona, lineSolidness);
       } else if (tri.isUpward) {
-        strokeColor = colors.shiva;
+        strokeColor = scaleColorAlpha(colors.shiva, lineSolidness);
       } else {
-        strokeColor = colors.shakti;
+        strokeColor = scaleColorAlpha(colors.shakti, lineSolidness);
       }
 
-      let width = isCentral ? 1.05 : 0.85;
+      let width = computeLineWidth(isCentral ? 1.05 : 0.85, lineSolidness);
 
       if (highlightAvarana !== null) {
         if (highlightAvarana === 8 && isCentral) {
           strokeColor = 'rgba(255, 255, 255, 0.9)';
           width = 1.6;
         } else if (highlightAvarana >= 4 && highlightAvarana <= 7) {
-          width = 1.1;
+          width = computeLineWidth(1.1, lineSolidness);
         } else {
           strokeColor = 'rgba(200, 149, 71, 0.12)';
           width = 0.55;
@@ -335,7 +379,7 @@ export class SriYantraGeometry {
       ctx.strokeStyle = strokeColor;
       ctx.lineWidth = width;
       ctx.shadowColor = isCentral ? colors.binduGlow : colors.lineGlow;
-      ctx.shadowBlur = (isCentral ? 8 : 4) * glowIntensity;
+      ctx.shadowBlur = (isCentral ? 8 : 4) * glowIntensity * blurScale;
 
       // 3 Vertices of this triangle
       const apexPt = { x: 0, y: tri.apexY * rTri };
@@ -358,8 +402,8 @@ export class SriYantraGeometry {
         const ringR = bRadius * (1.6 + r * 1.6 + ringPulse * 0.4);
         ctx.beginPath();
         ctx.arc(bp.x, bp.y, ringR, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(255, 240, 200, ${0.15 / r})`;
-        ctx.lineWidth = 0.65;
+        ctx.strokeStyle = scaleColorAlpha(`rgba(255, 240, 200, ${(0.15 / r).toFixed(3)})`, lineSolidness);
+        ctx.lineWidth = computeLineWidth(0.65, lineSolidness);
         ctx.stroke();
       }
 
@@ -371,8 +415,8 @@ export class SriYantraGeometry {
       ctx.arc(bp.x, bp.y, bRadius, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = colors.shakti;
-      ctx.lineWidth = 0.85;
+      ctx.strokeStyle = scaleColorAlpha(colors.shakti, lineSolidness);
+      ctx.lineWidth = computeLineWidth(0.85, lineSolidness);
       ctx.stroke();
       ctx.restore();
     }

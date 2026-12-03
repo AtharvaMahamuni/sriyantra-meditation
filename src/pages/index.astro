@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MeditationCanvas from '../components/MeditationCanvas.astro';
+import PostersShowcase from '../components/PostersShowcase.astro';
 import LayerTeardownSimulator from '../components/LayerTeardownSimulator.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
 import AffiliateShowcase from '../components/AffiliateShowcase.astro';
@@ -34,34 +35,34 @@ import { url } from '../lib/site';
         <!-- Feature Grid Cards -->
         <div class="features-grid">
           <div class="feature-card">
-            <div class="feature-icon">🕉️</div>
-            <h3 class="feature-title">136.1 Hz Cosmic Octave</h3>
+            <div class="feature-badge">01 • Sound</div>
+            <h3 class="feature-title">136.1 Hz Om &amp; Ambient</h3>
             <p class="feature-text">
-              Procedurally generated in your browser using the Web Audio API. Aligned with the Earth's orbital period and classical Indian Sadja (Sa) for deep vagus nerve relaxation.
+              Pure procedural 136.10 Hz Cosmic Om drone, Indian Tanpura shimmer, and Tibetan Singing Bowl acoustics synthesized live with zero external audio downloads.
             </p>
           </div>
 
           <div class="feature-card">
-            <div class="feature-icon">📐</div>
-            <h3 class="feature-title">Mathematical Concurrency</h3>
+            <div class="feature-badge">02 • Clarity</div>
+            <h3 class="feature-title">Adjustable Line Solidness</h3>
             <p class="feature-text">
-              Precision Canvas 2D vector calculation resolving the ancient triple-intersection challenge across all 9 circuits (Nava Avaranas) with sub-pixel clarity.
+              Dial the sacred geometry smoothly from whisper-faint dissolved lines for deep eye comfort up to razor-crisp architectural brilliance.
             </p>
           </div>
 
           <div class="feature-card">
-            <div class="feature-icon">📱</div>
-            <h3 class="feature-title">Screen Wake Lock API</h3>
+            <div class="feature-badge">03 • Focus</div>
+            <h3 class="feature-title">Distraction-Free Immersion</h3>
             <p class="feature-text">
-              Your device will never dim or sleep while meditating. 100% private and client-side, with zero tracking scripts or accounts required.
+              Clutter-free interface with auto-hiding controls, gentle rotation or still Trataka toggle, and W3C Screen Wake Lock so your screen stays awake.
             </p>
           </div>
 
           <div class="feature-card">
-            <div class="feature-icon">🖼️</div>
-            <h3 class="feature-title">4K Wallpaper Generator</h3>
+            <div class="feature-badge">04 • Art &amp; Print</div>
+            <h3 class="feature-title">Custom High-Res Posters</h3>
             <p class="feature-text">
-              Export stunning, ultra-high-definition wallpapers with custom atmospheres (Cosmic Galaxy, Divine Light, Quantum Atoms, Zen Void) in a single click.
+              Download studio-rendered 4K wallpapers, annotated Sri Yantra diagrams, and mathematically exact vector tattoo stencils in PNG &amp; SVG.
             </p>
           </div>
         </div>
@@ -69,20 +70,23 @@ import { url } from '../lib/site';
         <!-- Guide Directory Links -->
         <div class="guide-banner">
           <div class="banner-content">
-            <h3 class="banner-title">Deepen Your Practice & Understanding</h3>
+            <h3 class="banner-title">Deepen Your Practice &amp; Understanding</h3>
             <p class="banner-desc">
-              Explore our comprehensive guides on Sri Yantra sacred geometry, step-by-step Trataka meditation, and authentic Vastu placement rules.
+              Explore our custom-rendered poster gallery, sacred geometry breakdown, step-by-step Trataka meditation, and authentic Vastu placement rules.
             </p>
           </div>
           <div class="banner-actions">
-            <a href={url("/geometry/")} class="guide-link-btn primary">Explore Geometry</a>
-            <a href={url("/meditation/")} class="guide-link-btn secondary">Meditation Guide</a>
+            <a href={url("/sri-yantra-images/")} class="guide-link-btn primary">Explore Posters</a>
+            <a href={url("/geometry/")} class="guide-link-btn secondary">Sacred Geometry</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. Interactive 3D Layer Teardown Simulator (Maha Meru Prastara) -->
+    <!-- 3. Custom Rendered High-Resolution Posters & Images -->
+    <PostersShowcase showGalleryLink={true} />
+
+    <!-- 4. Interactive 3D Layer Teardown Simulator (Maha Meru Prastara) -->
     <LayerTeardownSimulator />
 
     <!-- 4. Comprehensive FAQ Section (Targeting all high-volume user search queries) -->
@@ -147,9 +151,13 @@ import { url } from '../lib/site';
     transform: translateY(-2px);
   }
 
-  .feature-icon {
-    font-size: 1.75rem;
-    margin-bottom: 0.85rem;
+  .feature-badge {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-primary);
+    margin-bottom: 0.75rem;
   }
 
   .feature-title {

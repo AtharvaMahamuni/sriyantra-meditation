@@ -147,6 +147,7 @@ export class CosmicGalaxyScene implements IVisualScene {
       showYantra: state.showYantra ?? true,
       highlightAvarana: state.highlightAvarana,
       glowIntensity: state.glowIntensity,
+      lineSolidness: state.lineSolidness ?? 0.40,
     });
   }
 

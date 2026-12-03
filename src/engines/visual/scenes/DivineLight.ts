@@ -145,6 +145,7 @@ export class DivineLightScene implements IVisualScene {
       showYantra: state.showYantra ?? true,
       highlightAvarana: state.highlightAvarana,
       glowIntensity: state.glowIntensity * 0.85,
+      lineSolidness: state.lineSolidness ?? 0.40,
     });
   }
 

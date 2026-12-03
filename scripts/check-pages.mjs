@@ -6,6 +6,7 @@ const root = path.resolve("dist");
 const pages = [
   ["index.html", "The Living Architecture of Consciousness"],
   ["404.html", "Beyond the Nine Enclosures"],
+  ["sri-yantra-images/index.html", "Sri Yantra Images, Diagrams & Custom Sacred Posters"],
   ["about/index.html", "About Sri Yantra Meditation"],
   ["faq/index.html", "Sri Yantra Knowledge Base"],
   ["geometry/index.html", "The Sacred Geometry of Sri Yantra: The Mathematical Concurrency of 9 Interlocking Triangles"],
@@ -27,6 +28,16 @@ const requiredStaticFiles = [
   "robots-ai.txt",
   "sitemap.xml",
   "favicon.svg",
+  "posters/sri-yantra-solar-gold-poster.png",
+  "posters/sri-yantra-solar-gold-poster.svg",
+  "posters/sri-yantra-diagram-editorial.png",
+  "posters/sri-yantra-diagram-editorial.svg",
+  "posters/sri-yantra-tattoo-stencil.png",
+  "posters/sri-yantra-tattoo-stencil.svg",
+  "posters/sri-yantra-mandala-4k.png",
+  "posters/sri-yantra-mandala-4k.svg",
+  "posters/sri-yantra-moonlight-minimal.png",
+  "posters/sri-yantra-moonlight-minimal.svg",
 ];
 
 let failed = 0;
@@ -48,7 +59,7 @@ for (const [file, expectedH1] of pages) {
   }
 
   const h1Matches = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/gi)].map((match) =>
-    match[1].replace(/<[^>]+>/g, "").trim(),
+    match[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim(),
   );
 
   if (h1Matches.length !== 1) {

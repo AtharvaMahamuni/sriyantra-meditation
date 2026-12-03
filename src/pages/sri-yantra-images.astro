@@ -1,0 +1,817 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import PostersShowcase from '../components/PostersShowcase.astro';
+import Footer from '../components/Footer.astro';
+import { POSTER_EDITIONS } from '../lib/posters';
+import { url, SITE_ORIGIN } from '../lib/site';
+
+const canonicalPath = '/sri-yantra-images/';
+const siteRoot = Astro.site ?? SITE_ORIGIN;
+const pageUrl = new URL(url(canonicalPath), siteRoot).href;
+
+const gallerySchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": `${pageUrl}#collection`,
+      "url": pageUrl,
+      "name": "Sri Yantra Images, Diagrams & High-Resolution Sacred Geometry Posters",
+      "description": "Download custom-rendered high-resolution Sri Yantra images, labeled sacred geometry diagrams, 4K mandala wallpapers, and mathematically exact tattoo stencils in PNG and lossless SVG.",
+      "mainEntity": {
+        "@type": "ImageGallery",
+        "name": "Custom Sri Yantra Poster Collection",
+        "associatedMedia": POSTER_EDITIONS.map((ed) => ({
+          "@type": "ImageObject",
+          "name": ed.title,
+          "description": ed.description,
+          "contentUrl": new URL(url(ed.pngPath), siteRoot).href,
+          "encodingFormat": "image/png",
+          "width": ed.width,
+          "height": ed.height,
+          "caption": ed.alt
+        }))
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What makes these Sri Yantra images different from generic stock graphics?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most online Sri Yantra images distort the inner triangles, breaking triple-line intersections into jagged gaps. Every poster here is plotted mathematically using Gérard Huet's exact concurrency coordinates so all 9 interlocking triangles form 43 symmetrical secondary triangles with zero distortion."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the meaning of a Sri Yantra tattoo and how big should it be?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A Sri Yantra tattoo symbolizes the unity of consciousness (Shiva, the 4 upward triangles) and creative energy (Shakti, the 5 downward triangles) emerging from the central Bindu. Because it contains 43 finely spaced inner triangles, tattoo artists recommend at least 8–10 cm (3.5–4 inches) in diameter using crisp line stencils so lines do not blur over time."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between a Sri Yantra diagram and a mandala?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "While mandala is a broad Sanskrit term for any concentric geometric map of the cosmos, the Sri Yantra (Sri Chakra) is a specific Vedic geometry defined by nine interlocking isosceles triangles enclosed inside 8-petal and 16-petal lotuses and a three-tiered square Bhupura."
+          }
+        }
+      ]
+    }
+  ]
+};
+---
+
+<BaseLayout
+  title="Sri Yantra Images, Diagrams, Mandalas & Tattoo Stencils (4K PNG + SVG)"
+  description="Download custom-made high-resolution Sri Yantra images, annotated geometry diagrams, 4K mandala wallpapers, and lossless SVG tattoo stencils. Learn Sri Yantra symbol meaning and geometry."
+  canonicalPath={canonicalPath}
+  isDark={false}
+>
+  <Header isDark={false} />
+
+  <script type="application/ld+json" set:html={JSON.stringify(gallerySchema)} />
+
+  <main class="images-page">
+    <!-- Editorial Hero -->
+    <section class="images-hero">
+      <div class="container">
+        <div class="hero-eyebrow">
+          <span class="mono-tag">Custom Mathematical Renderings • Free 4K PNG & SVG</span>
+        </div>
+        <h1 class="display-title hero-heading">
+          Sri Yantra Images, Diagrams &amp; Custom Sacred Posters
+        </h1>
+        <p class="body-lead hero-lead">
+          Explore and download bespoke, mathematically exact <strong>Sri Yantra images</strong>, architectural diagrams, meditation mandalas, and precision <strong>tattoo line stencils</strong>. Every graphic is plotted directly from Gérard Huet&rsquo;s 9-triangle concurrency model&mdash;never AI-distorted or sloppily traced.
+        </p>
+
+        <nav class="quick-anchors" aria-label="Page sections">
+          <a href="#posters" class="anchor-chip">Download Posters</a>
+          <a href="#studio" class="anchor-chip">Custom Poster Studio</a>
+          <a href="#diagram" class="anchor-chip">Diagram &amp; Symbol Meaning</a>
+          <a href="#tattoo" class="anchor-chip">Tattoo Stencil Guide</a>
+          <a href="#mandala" class="anchor-chip">Mandala &amp; Meditation</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 1. Curated Custom-Made Posters Grid -->
+    <PostersShowcase showGalleryLink={false} />
+
+    <!-- 2. Interactive Custom Poster & Line Solidness Studio -->
+    <section class="studio-section" id="studio" aria-label="Interactive Custom Sri Yantra Poster Generator">
+      <div class="container">
+        <div class="studio-header">
+          <span class="mono-tag">Browser-Side Vector &amp; 4K Exporter</span>
+          <h2 class="section-title studio-title">Create Your Own Custom Sri Yantra Image</h2>
+          <p class="studio-desc">
+            Dial in your preferred <strong>line solidness</strong>, poster theme, and target dimensions. Exports render instantaneously inside your browser at crisp studio resolution with zero watermarks.
+          </p>
+        </div>
+
+        <div class="studio-grid">
+          <div class="studio-preview-box">
+            <canvas id="studio-canvas" width="900" height="900" aria-label="Custom Sri Yantra poster preview"></canvas>
+          </div>
+
+          <div class="studio-controls-card">
+            <div class="ctrl-block">
+              <label for="studio-theme" class="ctrl-label">Color Edition</label>
+              <select id="studio-theme" class="studio-select">
+                <option value="obsidian-gold" selected>Solar Gold on Obsidian</option>
+                <option value="editorial-cream">Warm Cream Ink (Architectural)</option>
+                <option value="tattoo-stencil">Pure Black Tattoo Stencil</option>
+                <option value="moonlight-oled">Moonlight Platinum OLED</option>
+              </select>
+            </div>
+
+            <div class="ctrl-block">
+              <label for="studio-size" class="ctrl-label">Dimensions / Aspect Ratio</label>
+              <select id="studio-size" class="studio-select">
+                <option value="2400x3000" selected>Print Poster 4:5 (2400 × 3000)</option>
+                <option value="3840x2160">Desktop 4K 16:9 (3840 × 2160)</option>
+                <option value="2160x3840">Mobile Wallpaper 9:16 (2160 × 3840)</option>
+                <option value="2400x2400">Square Stencil 1:1 (2400 × 2400)</option>
+              </select>
+            </div>
+
+            <div class="ctrl-block">
+              <div class="ctrl-label-row">
+                <label for="studio-solidness" class="ctrl-label">Line Solidness</label>
+                <span id="studio-solidness-val" class="mono-val">75%</span>
+              </div>
+              <input id="studio-solidness" type="range" min="20" max="100" value="75" step="1" class="studio-range" />
+              <p class="ctrl-hint">Lower values dissolve softly into dark walls; 100% yields razor-crisp printing &amp; tattoo ink lines.</p>
+            </div>
+
+            <div class="ctrl-block checkbox-row">
+              <input id="studio-title-toggle" type="checkbox" checked />
+              <label for="studio-title-toggle" class="checkbox-label">Include minimal <em>Śrī Yantra</em> footer caption</label>
+            </div>
+
+            <div class="studio-dl-actions">
+              <button id="studio-download-png" type="button" class="studio-btn primary">
+                Render &amp; Download Custom PNG
+              </button>
+              <a href={url("/")} class="studio-btn secondary">
+                Open Live Meditative Visualizer
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Authoritative Guide: Diagram, Symbol Meaning, Mandala, and Tattoo Meanings -->
+    <article class="knowledge-article">
+      <div class="container-narrow article-body">
+        <section id="diagram">
+          <span class="mono-tag">What Is Sri Yantra?</span>
+          <h2 class="section-title">Sri Yantra Symbol Meaning &amp; Diagram Anatomy</h2>
+          <p>
+            The <strong>Sri Yantra</strong> (often written as <em>Shri Yantra</em>, <em>Shree Yantra</em>, or <em>Sri Chakra</em>) is the most studied geometric symbol in Vedic and Tantric philosophy. Unlike freehand decorative art, a genuine <strong>Sri Yantra diagram</strong> maps cosmic emergence and meditative return through nine concentric enclosures (<em>Nava Avaranas</em>):
+          </p>
+          <ul>
+            <li><strong>Central Bindu (Singularity):</strong> The dimensionless central dot representing pure, undivided consciousness before space or duality.</li>
+            <li><strong>4 Upward Shiva Triangles:</strong> Pointing skyward, symbolizing masculine consciousness, stillness, and fire (<em>Agni</em>).</li>
+            <li><strong>5 Downward Shakti Triangles:</strong> Pointing earthward, symbolizing creative energy, dynamism, and manifestation.</li>
+            <li><strong>43 Secondary Triangles:</strong> Generated automatically when the 9 primary triangles intersect with mathematical concurrency—mapping subtle cognitive, sensory, and vital states.</li>
+            <li><strong>8-Petal &amp; 16-Petal Lotus Rings:</strong> Symbolizing the unfolding of mind, prana, perception, and speech around the tranquil core.</li>
+            <li><strong>Bhupura (Earth Citadel):</strong> Three concentric square walls with four cardinal T-shaped temple gates anchoring sacred order into physical architecture.</li>
+          </ul>
+          <p>
+            In spiritual practice, contemplating the symbol outward from the Bindu is called <em>Srishti Krama</em> (creation), while tracing inward from the Bhupura to the Bindu is <em>Samhara Krama</em> (dissolution into stillness). <a href={url("/geometry/")} class="inline-link">Read the full 9-circuit mathematical breakdown →</a>
+          </p>
+        </section>
+
+        <section id="mandala">
+          <span class="mono-tag">Contemplation &amp; Spatial Harmony</span>
+          <h2 class="section-title">Sri Yantra Mandala &amp; Meditation Benefits</h2>
+          <p>
+            Practitioners frequently search for a <strong>Sri Yantra mandala</strong> for screen wallpapers, prints, or altar framing because bilateral symmetry naturally quietens visual scanning. Gazing softly at the central Bindu—a yogic technique known as <em>Bindu Trataka</em>—gives the wandering eye a single anchor:
+          </p>
+          <ul>
+            <li><strong>Sustained Visual Anchor:</strong> Symmetrical converging triangles gently draw peripheral gaze back toward center stillness.</li>
+            <li><strong>Clean Visual Hygiene:</strong> Using low-glare or dark-canvas prints (or our minimalist visualizer with adjustable line solidness) reduces visual fatigue during evening practice.</li>
+            <li><strong>Vastu Alignment:</strong> Printed diagrams placed on an East or North-East study wall harmonize with traditional <a href={url("/vastu/")} class="inline-link">Sri Yantra Vastu placement principles</a>.</li>
+          </ul>
+        </section>
+
+        <section id="tattoo">
+          <span class="mono-tag">Stencil Craft &amp; Symbolism</span>
+          <h2 class="section-title">Sri Yantra Tattoo Meaning &amp; Precision Stencil Guide</h2>
+          <p>
+            Choosing a <strong>Sri Yantra tattoo</strong> carries deep philosophical intent: wearers often adopt the emblem to signify inner equilibrium between intellect and intuition, non-dual focus, and disciplined stillness amid life&rsquo;s noise. Before taking a Sri Yantra image to a tattoo studio, keep three technical details in mind:
+          </p>
+          <ol>
+            <li><strong>Never Use Sloppy Freehand Traces:</strong> Generic internet clip-art routinely bends triangles to force triple intersections. Use our mathematically verified <strong>Vector SVG Stencil</strong> above so every corner aligns cleanly.</li>
+            <li><strong>Respect Minimum Scale (8–10 cm+):</strong> The inner 43 triangles sit very close around the central Bindu. Scaling a Sri Yantra tattoo too small (such as under 5 cm on a wrist) causes ink spread over years to fuse the innermost triangles together. Forearm, chest, upper back, or calf placements preserve hairline clarity.</li>
+            <li><strong>Verify Orientation Before Stenciling:</strong> By sacred convention, the <strong>4 Shiva triangles point straight upward</strong> and the <strong>5 Shakti triangles (including the innermost Trikona containing the Bindu) point straight downward</strong>. Check our <a href={url("/posters/sri-yantra-tattoo-stencil.svg")} download="sri-yantra-tattoo-stencil.svg" class="inline-link">SVG Stencil</a> before applying transfer paper.</li>
+          </ol>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <Footer isDark={false} />
+</BaseLayout>
+
+<script>
+  import { CONCURRENCY_TRIANGLES } from '../lib/posters';
+  import { scaleColorAlpha, computeLineWidth } from '../engines/visual/SriYantraGeometry';
+
+  type StudioTheme = 'obsidian-gold' | 'editorial-cream' | 'tattoo-stencil' | 'moonlight-oled';
+
+  interface StudioStyle {
+    bg: string;
+    bgInner?: string;
+    bhupura: string;
+    circle: string;
+    lotus16: string;
+    lotus8: string;
+    shiva: string;
+    shakti: string;
+    trikona: string;
+    binduFill: string;
+    binduStroke: string;
+    text: string;
+    frame: string;
+    isLight: boolean;
+  }
+
+  const STUDIO_THEMES: Record<StudioTheme, StudioStyle> = {
+    'obsidian-gold': {
+      bg: '#0c0b09',
+      bgInner: '#1b130a',
+      bhupura: 'rgba(180, 130, 58, 0.45)',
+      circle: 'rgba(200, 150, 75, 0.52)',
+      lotus16: 'rgba(230, 185, 100, 0.62)',
+      lotus8: 'rgba(225, 160, 135, 0.68)',
+      shiva: 'rgba(255, 192, 90, 0.80)',
+      shakti: 'rgba(245, 85, 15, 0.82)',
+      trikona: 'rgba(255, 246, 225, 0.92)',
+      binduFill: '#ffffff',
+      binduStroke: '#f54e00',
+      text: '#a8a59b',
+      frame: 'rgba(200, 149, 71, 0.25)',
+      isLight: false,
+    },
+    'editorial-cream': {
+      bg: '#f7f7f4',
+      bhupura: 'rgba(90, 88, 82, 0.65)',
+      circle: 'rgba(128, 125, 114, 0.65)',
+      lotus16: 'rgba(90, 88, 82, 0.72)',
+      lotus8: 'rgba(38, 37, 30, 0.82)',
+      shiva: 'rgba(38, 37, 30, 0.88)',
+      shakti: 'rgba(245, 78, 0, 0.88)',
+      trikona: 'rgba(245, 78, 0, 0.96)',
+      binduFill: '#f54e00',
+      binduStroke: '#26251e',
+      text: '#5a5852',
+      frame: 'rgba(207, 205, 196, 0.9)',
+      isLight: true,
+    },
+    'tattoo-stencil': {
+      bg: '#ffffff',
+      bhupura: 'rgba(20, 19, 16, 0.92)',
+      circle: 'rgba(20, 19, 16, 0.92)',
+      lotus16: 'rgba(20, 19, 16, 0.92)',
+      lotus8: 'rgba(20, 19, 16, 0.92)',
+      shiva: 'rgba(20, 19, 16, 0.95)',
+      shakti: 'rgba(20, 19, 16, 0.95)',
+      trikona: 'rgba(20, 19, 16, 0.98)',
+      binduFill: '#141310',
+      binduStroke: '#141310',
+      text: '#5a5852',
+      frame: 'transparent',
+      isLight: true,
+    },
+    'moonlight-oled': {
+      bg: '#000000',
+      bgInner: '#0d0e12',
+      bhupura: 'rgba(100, 116, 139, 0.45)',
+      circle: 'rgba(148, 163, 184, 0.55)',
+      lotus16: 'rgba(203, 213, 225, 0.65)',
+      lotus8: 'rgba(226, 232, 240, 0.72)',
+      shiva: 'rgba(248, 250, 252, 0.86)',
+      shakti: 'rgba(203, 213, 225, 0.78)',
+      trikona: 'rgba(255, 255, 255, 0.95)',
+      binduFill: '#ffffff',
+      binduStroke: '#94a3b8',
+      text: '#94a3b8',
+      frame: 'rgba(226, 232, 240, 0.16)',
+      isLight: false,
+    },
+  };
+
+  function drawStudioYantra(
+    ctx: CanvasRenderingContext2D,
+    W: number,
+    H: number,
+    themeId: StudioTheme,
+    solidness: number,
+    showCaption: boolean
+  ): void {
+    const s = STUDIO_THEMES[themeId] || STUDIO_THEMES['obsidian-gold'];
+    const minDim = Math.min(W, H);
+    const cx = W / 2;
+    const cy = showCaption && H > W ? H * 0.47 : H / 2;
+    const R = minDim * 0.36;
+
+    // Background
+    if (s.bgInner) {
+      const grad = ctx.createRadialGradient(cx, cy, R * 0.05, cx, cy, minDim * 0.7);
+      grad.addColorStop(0, s.bgInner);
+      grad.addColorStop(0.65, s.bg);
+      grad.addColorStop(1, s.bg);
+      ctx.fillStyle = grad;
+    } else {
+      ctx.fillStyle = s.bg;
+    }
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle Frame
+    if (s.frame !== 'transparent') {
+      ctx.save();
+      ctx.strokeStyle = s.frame;
+      ctx.lineWidth = Math.max(1, minDim * 0.0014);
+      ctx.strokeRect(W * 0.035, H * 0.035, W * 0.93, H * 0.93);
+      ctx.restore();
+    }
+
+    const rTri = R * 0.44;
+    const rInnerCircles = R * 0.47;
+    const rLotus8 = R * 0.60;
+    const rMidCircles = R * 0.64;
+    const rLotus16 = R * 0.80;
+    const rOuterCircles = R * 0.84;
+    const rBhupuraInner = R * 0.89;
+    const bhupuraStep = R * 0.022;
+
+    const unit = minDim / 900;
+    const strokeW = (base: number) => computeLineWidth(base, solidness) * unit;
+    const strokeCol = (rgba: string) =>
+      s.isLight ? rgba : scaleColorAlpha(rgba, Math.min(1, solidness * 0.9 + 0.1));
+
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // 1. 3 Parallel Bhupura Rings
+    ctx.strokeStyle = strokeCol(s.bhupura);
+    for (let ring = 0; ring < 3; ring++) {
+      const offset = ring * bhupuraStep;
+      const outer = rBhupuraInner + offset;
+      const neckHalf = rBhupuraInner * 0.12 + offset;
+      const underY = rBhupuraInner + rBhupuraInner * 0.115 - offset;
+      const capHalf = rBhupuraInner * 0.24 + offset;
+      const capTopY = rBhupuraInner + rBhupuraInner * 0.18 + offset;
+      ctx.lineWidth = strokeW(ring === 2 ? 1.8 : 1.55);
+
+      for (let side = 0; side < 4; side++) {
+        const ang = (side * Math.PI) / 2;
+        const cosS = Math.cos(ang);
+        const sinS = Math.sin(ang);
+        const pts = [
+          { x: -outer, y: -outer },
+          { x: -neckHalf, y: -outer },
+          { x: -neckHalf, y: -underY },
+          { x: -capHalf, y: -underY },
+          { x: -capHalf, y: -capTopY },
+          { x: capHalf, y: -capTopY },
+          { x: capHalf, y: -underY },
+          { x: neckHalf, y: -underY },
+          { x: neckHalf, y: -outer },
+          { x: outer, y: -outer },
+        ];
+        ctx.beginPath();
+        pts.forEach((pt, idx) => {
+          const px = cx + (pt.x * cosS - pt.y * sinS);
+          const py = cy + (pt.x * sinS + pt.y * cosS);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+    }
+
+    // 2. Concentric Mekhala Rings
+    ctx.strokeStyle = strokeCol(s.circle);
+    ctx.lineWidth = strokeW(1.2);
+    const circles = [
+      rOuterCircles, rOuterCircles + R * 0.015, rOuterCircles + R * 0.03,
+      rMidCircles, rMidCircles + R * 0.012, rMidCircles + R * 0.024,
+      rInnerCircles, rInnerCircles + R * 0.010, rInnerCircles + R * 0.020,
+    ];
+    for (const rad of circles) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 3. Lotus Petals (16 and 8)
+    const drawLotus = (count: number, innerR: number, outerR: number, color: string, baseW: number) => {
+      ctx.strokeStyle = strokeCol(color);
+      ctx.lineWidth = strokeW(baseW);
+      const step = (Math.PI * 2) / count;
+      const half = step / 2;
+      const ctrlR = innerR + (outerR - innerR) * 0.72;
+      for (let i = 0; i < count; i++) {
+        const cA = i * step - Math.PI / 2;
+        const a1 = cA - half;
+        const a2 = cA + half;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a1) * innerR, cy + Math.sin(a1) * innerR);
+        ctx.quadraticCurveTo(
+          cx + Math.cos(cA - half * 0.45) * ctrlR,
+          cy + Math.sin(cA - half * 0.45) * ctrlR,
+          cx + Math.cos(cA) * outerR,
+          cy + Math.sin(cA) * outerR
+        );
+        ctx.quadraticCurveTo(
+          cx + Math.cos(cA + half * 0.45) * ctrlR,
+          cy + Math.sin(cA + half * 0.45) * ctrlR,
+          cx + Math.cos(a2) * innerR,
+          cy + Math.sin(a2) * innerR
+        );
+        ctx.stroke();
+      }
+    };
+    drawLotus(16, rMidCircles * 1.02, rLotus16, s.lotus16, 1.45);
+    drawLotus(8, rInnerCircles * 1.02, rLotus8, s.lotus8, 1.6);
+
+    // 4. 9 Concurrency Triangles
+    for (const tri of CONCURRENCY_TRIANGLES) {
+      const isCentral = tri.id === 'D5';
+      ctx.strokeStyle = strokeCol(isCentral ? s.trikona : tri.isUpward ? s.shiva : s.shakti);
+      ctx.lineWidth = strokeW(isCentral ? 2.0 : 1.7);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + tri.apexY * rTri);
+      ctx.lineTo(cx - tri.halfW * rTri, cy + tri.baseY * rTri);
+      ctx.lineTo(cx + tri.halfW * rTri, cy + tri.baseY * rTri);
+      ctx.closePath();
+      ctx.stroke();
+    }
+
+    // 5. Central Bindu
+    ctx.fillStyle = s.binduFill;
+    ctx.strokeStyle = s.binduStroke;
+    ctx.lineWidth = strokeW(1.4);
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.013, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 6. Optional Footer Caption
+    if (showCaption) {
+      ctx.fillStyle = s.text;
+      ctx.textAlign = 'center';
+      ctx.font = `500 ${Math.round(minDim * 0.014)}px "JetBrains Mono", monospace`;
+      ctx.fillText('ŚRĪ YANTRA  •  9 LOCKED TRIANGLES  •  43 CIRCUITS', cx, H * 0.925);
+    }
+
+    ctx.restore();
+  }
+
+  function initPosterStudio(): void {
+    const canvas = document.getElementById('studio-canvas') as HTMLCanvasElement | null;
+    const themeSel = document.getElementById('studio-theme') as HTMLSelectElement | null;
+    const sizeSel = document.getElementById('studio-size') as HTMLSelectElement | null;
+    const solidSlider = document.getElementById('studio-solidness') as HTMLInputElement | null;
+    const solidVal = document.getElementById('studio-solidness-val');
+    const titleChk = document.getElementById('studio-title-toggle') as HTMLInputElement | null;
+    const dlBtn = document.getElementById('studio-download-png');
+
+    if (!canvas || !themeSel || !sizeSel || !solidSlider || !titleChk) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const redraw = () => {
+      const [wStr, hStr] = sizeSel.value.split('x');
+      const targetW = parseInt(wStr, 10);
+      const targetH = parseInt(hStr, 10);
+      const scale = Math.min(820 / targetW, 820 / targetH);
+      canvas.width = Math.round(targetW * scale);
+      canvas.height = Math.round(targetH * scale);
+
+      const solidness = parseInt(solidSlider.value, 10) / 100;
+      if (solidVal) solidVal.textContent = `${solidSlider.value}%`;
+
+      drawStudioYantra(
+        ctx,
+        canvas.width,
+        canvas.height,
+        themeSel.value as StudioTheme,
+        solidness,
+        titleChk.checked
+      );
+    };
+
+    themeSel.addEventListener('change', redraw);
+    sizeSel.addEventListener('change', redraw);
+    solidSlider.addEventListener('input', redraw);
+    titleChk.addEventListener('change', redraw);
+
+    dlBtn?.addEventListener('click', () => {
+      const [wStr, hStr] = sizeSel.value.split('x');
+      const exportW = parseInt(wStr, 10);
+      const exportH = parseInt(hStr, 10);
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = exportW;
+      exportCanvas.height = exportH;
+      const exportCtx = exportCanvas.getContext('2d');
+      if (!exportCtx) return;
+
+      const solidness = parseInt(solidSlider.value, 10) / 100;
+      drawStudioYantra(
+        exportCtx,
+        exportW,
+        exportH,
+        themeSel.value as StudioTheme,
+        solidness,
+        titleChk.checked
+      );
+
+      const link = document.createElement('a');
+      link.download = `sri-yantra-${themeSel.value}-${exportW}x${exportH}.png`;
+      link.href = exportCanvas.toDataURL('image/png');
+      link.click();
+    });
+
+    redraw();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPosterStudio);
+  } else {
+    initPosterStudio();
+  }
+</script>
+
+<style>
+  .images-page {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  .images-hero {
+    padding: 4.5rem 0 3.5rem;
+    text-align: center;
+  }
+
+  .hero-eyebrow {
+    margin-bottom: 1rem;
+  }
+
+  .hero-heading {
+    max-width: 820px;
+    margin: 0 auto 1.25rem;
+  }
+
+  .hero-lead {
+    max-width: 700px;
+    margin: 0 auto 2rem;
+  }
+
+  .quick-anchors {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+
+  .anchor-chip {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 0.42rem 0.9rem;
+    border-radius: 9999px;
+    background-color: var(--color-surface-card);
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-ink);
+    transition: all var(--duration-normal) var(--ease-calm);
+  }
+
+  .anchor-chip:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  /* Custom Studio Section */
+  .studio-section {
+    padding: 5.5rem 0;
+    background-color: var(--color-canvas);
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .studio-header {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 3rem;
+  }
+
+  .studio-title {
+    margin: 0.65rem 0 0.85rem;
+  }
+
+  .studio-desc {
+    color: var(--color-body);
+    line-height: 1.6;
+  }
+
+  .studio-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  @media (max-width: 900px) {
+    .studio-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .studio-preview-box {
+    background-color: var(--color-surface-card);
+    border: 1px solid var(--color-hairline);
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 460px;
+  }
+
+  #studio-canvas {
+    max-width: 100%;
+    max-height: 520px;
+    width: auto;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--color-hairline);
+  }
+
+  .studio-controls-card {
+    background-color: var(--color-surface-card);
+    border: 1px solid var(--color-hairline);
+    border-radius: 12px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+  }
+
+  .ctrl-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .ctrl-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ctrl-label {
+    font-family: var(--font-mono);
+    font-size: 0.725rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .mono-val {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  .studio-select {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--color-hairline-strong);
+    background-color: var(--color-canvas-soft);
+    color: var(--color-ink);
+    font-size: 0.9rem;
+    font-family: var(--font-sans);
+  }
+
+  .studio-range {
+    width: 100%;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  .ctrl-hint {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    line-height: 1.45;
+  }
+
+  .checkbox-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .checkbox-label {
+    font-size: 0.875rem;
+    color: var(--color-body);
+    cursor: pointer;
+  }
+
+  .studio-dl-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    margin-top: 0.5rem;
+  }
+
+  .studio-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all var(--duration-normal) var(--ease-calm);
+  }
+
+  .studio-btn.primary {
+    background-color: var(--color-primary);
+    color: #ffffff;
+  }
+
+  .studio-btn.primary:hover {
+    background-color: var(--color-primary-active);
+  }
+
+  .studio-btn.secondary {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    border: 1px solid var(--color-hairline-strong);
+  }
+
+  .studio-btn.secondary:hover {
+    border-color: var(--color-ink);
+  }
+
+  /* Knowledge Article Sections */
+  .knowledge-article {
+    padding: 5rem 0;
+  }
+
+  .article-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+  }
+
+  .article-body section h2 {
+    margin: 0.5rem 0 1.25rem;
+  }
+
+  .article-body p {
+    font-size: 1.03125rem;
+    line-height: 1.72;
+    color: var(--color-body);
+    margin-bottom: 1.15rem;
+  }
+
+  .article-body ul,
+  .article-body ol {
+    margin: 1rem 0 1.25rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .article-body li {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--color-body);
+  }
+
+  .article-body li strong {
+    color: var(--color-ink);
+  }
+
+  .inline-link {
+    color: var(--color-primary);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

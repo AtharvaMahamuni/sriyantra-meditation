@@ -1,0 +1,299 @@
+---
+import { POSTER_EDITIONS } from '../lib/posters';
+import { url } from '../lib/site';
+
+interface Props {
+  showGalleryLink?: boolean;
+}
+
+const { showGalleryLink = true } = Astro.props;
+---
+
+<section class="posters-section" id="posters" aria-label="Custom Rendered Sri Yantra Posters and Wallpapers">
+  <div class="posters-container">
+    <div class="posters-header">
+      <div class="header-text">
+        <span class="mono-tag">Custom-Rendered Sacred Art • PNG & Vector SVG</span>
+        <h2 class="section-title posters-title">High-Resolution Sri Yantra Posters & Images</h2>
+        <p class="posters-subtitle">
+          Every poster is mathematically plotted from Gérard Huet's exact 9-triangle concurrency coordinates—free from distorted lines, ready for altar framing, 4K meditation screens, or precision tattoo stencils.
+        </p>
+      </div>
+      {showGalleryLink && (
+        <a href={url("/sri-yantra-images/")} class="gallery-cta-btn">
+          <span>Custom Poster Studio & Stencil Guide</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      )}
+    </div>
+
+    <div class="posters-grid">
+      {POSTER_EDITIONS.map((edition) => (
+        <article class="poster-card">
+          <a href={url(edition.pngPath)} download={`${edition.slug}.png`} class="poster-preview-link" aria-label={`Download ${edition.title} (${edition.dimensions} PNG)`}>
+            <div class={`poster-frame ${edition.theme === 'tattoo-stencil' || edition.theme === 'editorial-diagram' ? 'light-bg' : 'dark-bg'}`}>
+              <img
+                src={url(edition.pngPath)}
+                alt={edition.alt}
+                width={edition.width}
+                height={edition.height}
+                loading="eager"
+                decoding="sync"
+                class="poster-img"
+              />
+              <span class="poster-aspect-pill">{edition.aspectLabel}</span>
+            </div>
+          </a>
+
+          <div class="poster-meta">
+            <div class="poster-title-row">
+              <h3 class="poster-title">{edition.title}</h3>
+              <span class="poster-dims">{edition.dimensions}</span>
+            </div>
+            <p class="poster-usecase">{edition.useCase}</p>
+            <p class="poster-desc">{edition.description}</p>
+
+            <div class="poster-actions">
+              <a
+                href={url(edition.pngPath)}
+                download={`${edition.slug}.png`}
+                class="dl-btn primary"
+              >
+                Download PNG
+              </a>
+              <a
+                href={url(edition.svgPath)}
+                download={`${edition.slug}.svg`}
+                class="dl-btn secondary"
+              >
+                Vector SVG
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .posters-section {
+    padding: 5.5rem 0;
+    background-color: var(--color-canvas-soft);
+    border-top: 1px solid var(--color-hairline);
+    border-bottom: 1px solid var(--color-hairline);
+    color: var(--color-ink);
+  }
+
+  .posters-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  .posters-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+  }
+
+  .header-text {
+    max-width: 680px;
+  }
+
+  .posters-title {
+    margin-top: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .posters-subtitle {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-body);
+  }
+
+  .gallery-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.65rem 1.15rem;
+    border-radius: 8px;
+    background-color: var(--color-ink);
+    color: var(--color-canvas);
+    transition: background-color var(--duration-normal) var(--ease-calm), transform var(--duration-normal) var(--ease-calm);
+    flex-shrink: 0;
+  }
+
+  .gallery-cta-btn:hover {
+    background-color: var(--color-primary);
+    transform: translateY(-1px);
+  }
+
+  .posters-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 980px) {
+    .posters-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .posters-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .poster-card {
+    background-color: var(--color-surface-card);
+    border: 1px solid var(--color-hairline);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color var(--duration-normal) var(--ease-calm);
+  }
+
+  .poster-card:hover {
+    border-color: var(--color-primary);
+  }
+
+  .poster-preview-link {
+    display: block;
+  }
+
+  .poster-frame {
+    position: relative;
+    aspect-ratio: 4 / 4.2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-hairline);
+    padding: 1rem;
+  }
+
+  .poster-frame.dark-bg {
+    background-color: #0b0a08;
+  }
+
+  .poster-frame.light-bg {
+    background-color: #f4f3ef;
+  }
+
+  .poster-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.35s var(--ease-calm);
+  }
+
+  .poster-card:hover .poster-img {
+    transform: scale(1.025);
+  }
+
+  .poster-aspect-pill {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.22rem 0.55rem;
+    border-radius: 9999px;
+    background-color: rgba(18, 17, 15, 0.78);
+    color: #f7f7f4;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .poster-meta {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .poster-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .poster-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    letter-spacing: -0.015em;
+  }
+
+  .poster-dims {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .poster-usecase {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--color-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.55rem;
+  }
+
+  .poster-desc {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-body);
+    margin-bottom: 1.15rem;
+    flex: 1;
+  }
+
+  .poster-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .dl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 0.55rem 0.8rem;
+    border-radius: 8px;
+    transition: all var(--duration-normal) var(--ease-calm);
+  }
+
+  .dl-btn.primary {
+    background-color: var(--color-primary);
+    color: #ffffff;
+  }
+
+  .dl-btn.primary:hover {
+    background-color: var(--color-primary-active);
+  }
+
+  .dl-btn.secondary {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    border: 1px solid var(--color-hairline-strong);
+  }
+
+  .dl-btn.secondary:hover {
+    border-color: var(--color-ink);
+  }
+</style>
