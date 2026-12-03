@@ -1,0 +1,558 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { url, SITE_ORIGIN, AUTHOR_NAME, AUTHOR_TWITTER } from '../lib/site';
+
+const canonicalPath = '/mantra-meditation/';
+const siteRoot = Astro.site ?? SITE_ORIGIN;
+const pageUrl = new URL(url(canonicalPath), siteRoot).href;
+const pdfHref = url('/guides/mantra-meditation-choosing-and-using-a-mantra.pdf');
+
+const schemaGraph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": `${pageUrl}#article`,
+      "headline": "Mantra Meditation: Meaning, Choosing a Mantra, Guided Scripts & Benefits",
+      "description": "Complete beginner-friendly guide to mantra meditation: what a mantra is in meditation, how to choose and use a mantra, verbatim scripts, ambient 136.1 Hz music, benefits, and printable PDF.",
+      "author": {
+        "@type": "Person",
+        "name": AUTHOR_NAME,
+        "url": new URL(url('/about/'), siteRoot).href,
+        "sameAs": [AUTHOR_TWITTER]
+      },
+      "mainEntityOfPage": pageUrl
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is mantra meditation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Mantra meditation is a contemplative practice where you repeat a sacred syllable, word, or short phrase (silently, whispered, or aloud) to anchor attention, quiet mental chatter, and cultivate steady awareness."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a mantra in meditation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "From the Sanskrit roots man (mind) and tra (instrument or vehicle), a mantra is an intentional sound vibration or focus cue used as a mental anchor during meditation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do you choose and use a mantra for meditation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Choose a brief, resonant sound or phrase—such as Om, So-Hum, or a quiet secular cue like Peace—and repeat it smoothly with your breath for 10 to 20 minutes daily without judging wandering thoughts."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What are the main benefits of mantra meditation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Regular mantra meditation reduces sympathetic stress response, quiets repetitive rumination in the Default Mode Network, lowers heart rate, improves sustained focus, and supports deeper sleep."
+          }
+        }
+      ]
+    }
+  ]
+};
+---
+
+<BaseLayout
+  title="Mantra Meditation: Meaning, Choosing a Mantra, Guided Scripts & PDF"
+  description="Learn what mantra meditation is, what a mantra means in meditation, choosing and using a mantra (with free PDF), beginner scripts, 136.1 Hz meditation music, and proven benefits."
+  canonicalPath={canonicalPath}
+  isDark={false}
+>
+  <Header isDark={false} />
+
+  <script type="application/ld+json" set:html={JSON.stringify(schemaGraph)} />
+
+  <main class="article-page">
+    <article class="article-container">
+      <header class="article-header">
+        <div class="category-tag">Contemplative Audio &amp; Focus Guide</div>
+        <h1 class="display-title article-title">
+          Mantra Meditation: Meaning, Choosing a Mantra &amp; Guided Scripts
+        </h1>
+        <p class="article-subtitle">
+          A clear, practical guide for beginners and daily practitioners—covering what a mantra is in meditation, how to choose and use one, verbatim guided scripts, ambient Om acoustics, and a printable PDF.
+        </p>
+
+        <div class="author-meta">
+          <span>By <strong>Atharva Mahamuni</strong> (<a href="https://x.com/athmatwt" target="_blank" rel="noopener">@athmatwt</a>)</span>
+          <span class="meta-dot">•</span>
+          <span>11 Min Read</span>
+          <span class="meta-dot">•</span>
+          <a href={pdfHref} download="mantra-meditation-choosing-and-using-a-mantra.pdf" class="pdf-chip">
+            Download Choosing &amp; Using a Mantra PDF ↓
+          </a>
+        </div>
+
+        <nav class="section-pills" aria-label="Article sections">
+          <a href="#what-is-mantra-meditation" class="pill-link">Meaning</a>
+          <a href="#choosing-a-mantra" class="pill-link">Choosing a Mantra</a>
+          <a href="#beginners" class="pill-link">For Beginners</a>
+          <a href="#script" class="pill-link">Guided Script</a>
+          <a href="#music" class="pill-link">Music &amp; 136.1 Hz Om</a>
+          <a href="#benefits" class="pill-link">Benefits</a>
+        </nav>
+      </header>
+
+      <div class="article-content">
+        <!-- 1. Meaning -->
+        <section id="what-is-mantra-meditation">
+          <h2>1. What Is Mantra Meditation? (Meaning &amp; Origins)</h2>
+          <p class="lead-paragraph">
+            <strong>Mantra meditation</strong> is the contemplative discipline of anchoring a wandering mind through steady sound repetition. Unlike trying to force your brain "blank," mantra practice gives cognitive chatter a calm rhythmic track to rest upon.
+          </p>
+          <p>
+            To understand <strong>what a mantra is in meditation</strong>, look at its Sanskrit etymology: <em>Man</em> means "mind" or "thought," and <em>Tra</em> means "instrument," "vehicle," or "that which protects." Literally, a mantra is a mental instrument that protects awareness from scattering.
+          </p>
+          <p>
+            Across Vedic, yogic, and Buddhist traditions, the <strong>spiritual practice of repeatedly reciting a mantra during meditation</strong> is known as <em>Japa</em>. The repetition acts like an acoustic anchor: whether spoken aloud (<em>Vaikhari</em>), whispered softly (<em>Upamshu</em>), or repeated purely inside silent awareness (<em>Manasika</em>), it draws fragmented attention back to a single coherent vibration.
+          </p>
+        </section>
+
+        <!-- 2. Choosing and Using a Mantra -->
+        <section id="choosing-a-mantra">
+          <h2>2. Choosing and Using a Mantra</h2>
+          <p>
+            The most common mistake beginners make when <strong>choosing and using a mantra</strong> is switching phrases every few minutes searching for instant bliss. A mantra works through familiarity and rhythmic depth—pick one concise syllable or phrase and stay with it consistently for at least three weeks.
+          </p>
+
+          <div class="table-wrap">
+            <table class="mantra-table">
+              <thead>
+                <tr>
+                  <th>Mantra</th>
+                  <th>Meaning &amp; Origin</th>
+                  <th>Best Suited For</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Om (ॐ / A-U-M)</strong></td>
+                  <td>Primordial sound of unity &amp; cosmic resonance (136.1 Hz).</td>
+                  <td>Deep stillness, <a href={url("/meditation/")} class="inline-link">Sri Yantra Trataka</a>, breath grounding.</td>
+                </tr>
+                <tr>
+                  <td><strong>So-Hum</strong></td>
+                  <td>Sanskrit breath mantra meaning <em>"I am That"</em> (So on inhale, Hum on exhale).</td>
+                  <td>Beginners who want effortless synchronization with natural breathing.</td>
+                </tr>
+                <tr>
+                  <td><strong>Om Shanti</strong></td>
+                  <td>Invocation of inner peace across mind, body, and environment.</td>
+                  <td>De-stressing after work, evening emotional wind-down.</td>
+                </tr>
+                <tr>
+                  <td><strong>One / Peace / Still</strong></td>
+                  <td>Secular single-word relaxation cue popularized in clinical meditation research.</td>
+                  <td>Non-religious mindfulness, focus resets, clinical stress relief.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pdf-banner">
+            <div>
+              <h3>Printable Reference: Choosing &amp; Using a Mantra (PDF)</h3>
+              <p>Keep our concise cheat sheet offline with mantra pronunciation notes, 10-minute routine steps, and guided script.</p>
+            </div>
+            <a href={pdfHref} download="mantra-meditation-choosing-and-using-a-mantra.pdf" class="pdf-dl-btn">
+              Download PDF (94 KB)
+            </a>
+          </div>
+        </section>
+
+        <!-- 3. Mantra Meditation for Beginners -->
+        <section id="beginners">
+          <h2>3. Mantra Meditation for Beginners: A 5-Step Daily Routine</h2>
+          <p>
+            You do not need hours of experience or special cushions to begin <strong>mantra meditation for beginners</strong>. Ten quiet minutes daily builds measurable steadiness:
+          </p>
+          <ol class="steps-list">
+            <li>
+              <strong>Adopt an Alert, Comfortable Seat:</strong> Sit upright in a chair or cross-legged so your diaphragm moves freely without slouching.
+            </li>
+            <li>
+              <strong>Start With Sound or Breath (1 Minute):</strong> Take three slow exhales. Optionally open our minimal <a href={url("/")} class="inline-link">136.1 Hz Om visualizer</a> with low line solidness as a gentle background anchor.
+            </li>
+            <li>
+              <strong>Bridge From Voice to Silence (2 Minutes):</strong> Chant your mantra aloud slowly three times, whisper it three times, then let it continue purely inside silent inner hearing.
+            </li>
+            <li>
+              <strong>Keep Tempo Unhurried (6 Minutes):</strong> Avoid rushing. Let natural pauses open between repetitions—inner quiet often lives inside the space right after each syllable fades.
+            </li>
+            <li>
+              <strong>Release Before Finishing (1 Minute):</strong> Stop repeating the word and sit quietly for one final minute, noticing the afterglow of stillness.
+            </li>
+          </ol>
+        </section>
+
+        <!-- 4. Mantra Meditation Script -->
+        <section id="script">
+          <h2>4. Guided Mantra Meditation Script (5–10 Minutes)</h2>
+          <p>
+            Read this <strong>mantra meditation script</strong> before sitting, or record it slowly in your own voice with long pauses:
+          </p>
+          <blockquote class="script-card">
+            <p>
+              &ldquo;Find a steady, balanced seat and let your shoulders drop away from your ears. Soften your eyes or let them close gently. Take one full inhale through the nose... and exhale all tension slowly out through the mouth.
+            </p>
+            <p>
+              Allow your breath to settle into its own natural pace. Silently bring your chosen mantra into awareness—for example, <strong>Om</strong>. Hear it softly inside your mind, without strain or hurry, like a bell resonating across calm water.
+            </p>
+            <p>
+              <em>Om... quiet pause... Om... quiet pause...</em>
+            </p>
+            <p>
+              Whenever thoughts, to-do lists, or sounds pull your attention away, treat it as a normal part of practice. Gently smile, let the distraction drift past, and return smoothly to the next repetition. Continue at this unhurried pace for five to ten minutes. When you are ready to close, let the mantra dissolve into pure silence for three natural breaths before opening your eyes.&rdquo;
+            </p>
+          </blockquote>
+        </section>
+
+        <!-- 5. Music & Acoustics -->
+        <section id="music">
+          <h2>5. Mantra Meditation Music: Why Pure Drones Work Best</h2>
+          <p>
+            When choosing <strong>mantra meditation music</strong>, busy melodies, lyrics, or dramatic chord progressions actually pull the brain into musical analysis—interrupting deep inward absorption.
+          </p>
+          <p>
+            Classical Vedic acoustic design uses continuous harmonic drones: a steady <strong>136.10 Hz Om</strong> tone (aligned with Earth&rsquo;s orbital period and classical Indian <em>Sadja Sa</em>), soft Indian <strong>Tanpura</strong> overtones, or a long-decay <strong>Tibetan Singing Bowl</strong>. Because there are no sudden tempo shifts, your auditory cortex relaxes and sustains mantra repetition effortlessly.
+          </p>
+        </section>
+
+        <!-- 6. Benefits -->
+        <section id="benefits">
+          <h2>6. Evidence-Based Mantra Meditation Benefits</h2>
+          <div class="benefits-grid">
+            <div class="benefit-card">
+              <h3>Quiets Default Mode Rumination</h3>
+              <p>Phonemic repetition occupies the brain&rsquo;s inner verbal loop, measurably reducing anxious self-referential mind-wandering.</p>
+            </div>
+            <div class="benefit-card">
+              <h3>Activates Vagal Calm</h3>
+              <p>Slow audible humming (such as <em>Om</em> chanting) creates gentle pharyngeal vibration that stimulates vagus nerve parasympathetic tone.</p>
+            </div>
+            <div class="benefit-card">
+              <h3>Strengthens Attentional Return</h3>
+              <p>Noticing mind drift and returning gently to a sound cue builds cognitive flexibility and sustained concentration throughout the workday.</p>
+            </div>
+            <div class="benefit-card">
+              <h3>Lowers Evening Arousal</h3>
+              <p>A 10-minute silent mantra cycle before sleep eases sympathetic nervous activity, supporting smoother sleep onset.</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>Practice With Pure 136.1 Hz Om &amp; Ambient Acoustics</h3>
+          <p>
+            Try our clutter-free meditation sanctuary featuring live procedural Om, Tanpura, and Singing Bowl resonance alongside an adjustable Sri Yantra visual anchor.
+          </p>
+          <a href={url("/")} class="cta-btn">Open Minimal Meditation Sanctuary</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <Footer isDark={false} />
+</BaseLayout>
+
+<style>
+  .article-page {
+    padding: 3.5rem 1.5rem 5rem;
+    background-color: var(--color-canvas);
+  }
+
+  .article-container {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .article-header {
+    margin-bottom: 3rem;
+  }
+
+  .category-tag {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .article-title {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+
+  .article-subtitle {
+    font-size: 1.15rem;
+    color: var(--color-body);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .author-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .meta-dot {
+    color: var(--color-hairline-strong);
+  }
+
+  .pdf-chip {
+    color: var(--color-primary);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .section-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .pill-link {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 0.38rem 0.85rem;
+    border-radius: 9999px;
+    background-color: var(--color-surface-card);
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-ink);
+    transition: all var(--duration-normal) var(--ease-calm);
+  }
+
+  .pill-link:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .article-content {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    font-size: 1.05rem;
+    line-height: 1.72;
+    color: var(--color-body);
+  }
+
+  .article-content h2 {
+    font-size: 1.55rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+    margin-bottom: 1rem;
+  }
+
+  .article-content p {
+    margin-bottom: 1rem;
+  }
+
+  .article-content strong {
+    color: var(--color-ink);
+  }
+
+  .lead-paragraph {
+    font-size: 1.1875rem;
+    line-height: 1.65;
+    color: var(--color-ink);
+  }
+
+  .inline-link {
+    color: var(--color-primary);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: 1.5rem 0;
+    border: 1px solid var(--color-hairline);
+    border-radius: 10px;
+    background-color: var(--color-surface-card);
+  }
+
+  .mantra-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .mantra-table th,
+  .mantra-table td {
+    padding: 0.9rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-hairline);
+    vertical-align: top;
+  }
+
+  .mantra-table th {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-ink);
+    background-color: var(--color-canvas-soft);
+  }
+
+  .mantra-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .pdf-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+    background-color: var(--color-surface-card);
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: 10px;
+    flex-wrap: wrap;
+  }
+
+  .pdf-banner h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    margin-bottom: 0.25rem;
+  }
+
+  .pdf-banner p {
+    font-size: 0.875rem;
+    color: var(--color-body);
+    margin-bottom: 0;
+  }
+
+  .pdf-dl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.65rem 1.15rem;
+    border-radius: 8px;
+    background-color: var(--color-ink);
+    color: var(--color-canvas);
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: background-color var(--duration-normal) var(--ease-calm);
+    flex-shrink: 0;
+  }
+
+  .pdf-dl-btn:hover {
+    background-color: var(--color-primary);
+  }
+
+  .steps-list {
+    margin: 1rem 0 1.25rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .script-card {
+    background-color: var(--color-surface-card);
+    border: 1px solid var(--color-hairline);
+    border-left: 3px solid var(--color-primary);
+    border-radius: 10px;
+    padding: 1.75rem 2rem;
+    margin: 1rem 0;
+    font-size: 1.03125rem;
+    line-height: 1.78;
+    color: var(--color-ink);
+  }
+
+  .script-card p:last-child {
+    margin-bottom: 0;
+  }
+
+  .benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 640px) {
+    .benefits-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .benefit-card {
+    background-color: var(--color-surface-card);
+    border: 1px solid var(--color-hairline);
+    border-radius: 10px;
+    padding: 1.4rem;
+  }
+
+  .benefit-card h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    margin-bottom: 0.45rem;
+  }
+
+  .benefit-card p {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    margin-bottom: 0;
+  }
+
+  .cta-box {
+    margin-top: 1rem;
+    background-color: var(--color-surface-card);
+    border: 1px solid var(--color-primary);
+    border-radius: 10px;
+    padding: 2.25rem;
+    text-align: center;
+  }
+
+  .cta-box h3 {
+    font-size: 1.35rem;
+    color: var(--color-ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .cta-btn {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 8px;
+    background-color: var(--color-primary);
+    color: #ffffff;
+    font-weight: 500;
+    transition: background-color var(--duration-normal) var(--ease-calm);
+  }
+
+  .cta-btn:hover {
+    background-color: var(--color-primary-active);
+  }
+</style>

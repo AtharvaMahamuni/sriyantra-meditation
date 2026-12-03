@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import path from "node:path";
 
 describe("Discovery & Machine-Readable AI Standards", () => {
@@ -30,5 +30,15 @@ describe("Discovery & Machine-Readable AI Standards", () => {
     const parsed = JSON.parse(raw);
     expect(parsed["@context"]).toBe("https://schema.org");
     expect(Array.isArray(parsed["@graph"])).toBe(true);
+  });
+
+  it("includes sitemap entries for key SEO hubs and printable mantra guide PDF", () => {
+    const sitemap = readFileSync(path.join(publicDir, "sitemap.xml"), "utf8");
+    expect(sitemap).toContain("/sri-yantra-images/");
+    expect(sitemap).toContain("/mantra-meditation/");
+
+    const pdfPath = path.join(publicDir, "guides/mantra-meditation-choosing-and-using-a-mantra.pdf");
+    expect(existsSync(pdfPath)).toBe(true);
+    expect(statSync(pdfPath).size).toBeGreaterThan(10000);
   });
 });

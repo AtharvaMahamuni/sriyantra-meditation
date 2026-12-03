@@ -11,6 +11,7 @@ const pages = [
   ["faq/index.html", "Sri Yantra Knowledge Base"],
   ["geometry/index.html", "The Sacred Geometry of Sri Yantra: The Mathematical Concurrency of 9 Interlocking Triangles"],
   ["materials/index.html", "Original Sphatik Sri Yantra vs Copper & 3D Meru: The Complete Authenticity Guide"],
+  ["mantra-meditation/index.html", "Mantra Meditation: Meaning, Choosing a Mantra & Guided Scripts"],
   ["meditation/index.html", "How to Meditate on the Sri Yantra: The Complete Bindu Trataka & Mantra Guide"],
   ["vastu/index.html", "Where to Place Sri Yantra in Your Home: The Complete Vastu & Worship Guide"],
 ];
@@ -38,6 +39,7 @@ const requiredStaticFiles = [
   "posters/sri-yantra-mandala-4k.svg",
   "posters/sri-yantra-moonlight-minimal.png",
   "posters/sri-yantra-moonlight-minimal.svg",
+  "guides/mantra-meditation-choosing-and-using-a-mantra.pdf",
 ];
 
 let failed = 0;
