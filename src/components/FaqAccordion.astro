@@ -111,12 +111,12 @@ const FAQS: FaqItem[] = [
       </p>
 
       <!-- Category Filter Tabs -->
-      <div class="filter-tabs" role="tablist">
-        <button class="tab-btn active" data-cat="all">All Topics</button>
-        <button class="tab-btn" data-cat="geometry">Sacred Geometry</button>
-        <button class="tab-btn" data-cat="vastu">Vastu & Placement</button>
-        <button class="tab-btn" data-cat="meditation">Meditation & Sound</button>
-        <button class="tab-btn" data-cat="materials">Materials & Sphatik</button>
+      <div class="filter-tabs" role="tablist" aria-label="Filter FAQ Categories">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-cat="all">All Topics</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-cat="geometry">Sacred Geometry</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-cat="vastu">Vastu & Placement</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-cat="meditation">Meditation & Sound</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-cat="materials">Materials & Sphatik</button>
       </div>
     </div>
 
@@ -164,8 +164,12 @@ const FAQS: FaqItem[] = [
 
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.remove('active'));
+      tabs.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
       tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
 
       const cat = tab.getAttribute('data-cat');
       items.forEach(item => {
@@ -226,8 +230,8 @@ const FAQS: FaqItem[] = [
   }
 
   .tab-btn.active {
-    background-color: var(--color-primary);
-    border-color: var(--color-primary);
+    background-color: var(--color-primary-cta);
+    border-color: var(--color-primary-cta);
     color: #ffffff;
   }
 
@@ -266,7 +270,7 @@ const FAQS: FaqItem[] = [
   .q-number {
     font-family: var(--font-mono);
     font-size: 0.8125rem;
-    color: var(--color-primary);
+    color: var(--color-primary-ink);
     font-weight: 600;
   }
 

@@ -12,7 +12,8 @@
     "build": "astro build && node scripts/check-pages.mjs",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/inter": "5.2.8",
@@ -21,6 +22,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.9",
+    "@axe-core/playwright": "^4.11.2",
+    "@playwright/test": "^1.58.2",
     "@types/node": "^26.6.6",
     "typescript": "5.9.3",
     "vitest": "^5.1.0"

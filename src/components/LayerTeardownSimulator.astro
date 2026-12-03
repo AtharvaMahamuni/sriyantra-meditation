@@ -900,10 +900,10 @@ const { requireClick = true, showIntro = true } = Astro.props;
       const dZoom = this.targetZoom - this.zoom;
       const dExp = this.targetExplodeProgress - this.explodeProgress;
 
-      this.pitch = Math.abs(dPitch) > 0.0004 ? this.pitch + dPitch * 0.14 : this.targetPitch;
-      this.yaw = Math.abs(dYaw) > 0.0004 ? this.yaw + dYaw * 0.14 : this.targetYaw;
-      this.zoom = Math.abs(dZoom) > 0.0004 ? this.zoom + dZoom * 0.14 : this.targetZoom;
-      this.explodeProgress = Math.abs(dExp) > 0.0004 ? this.explodeProgress + dExp * 0.14 : this.targetExplodeProgress;
+      this.pitch = Math.abs(dPitch) > 0.0008 ? this.pitch + dPitch * 0.14 : this.targetPitch;
+      this.yaw = Math.abs(dYaw) > 0.0008 ? this.yaw + dYaw * 0.14 : this.targetYaw;
+      this.zoom = Math.abs(dZoom) > 0.0008 ? this.zoom + dZoom * 0.14 : this.targetZoom;
+      this.explodeProgress = Math.abs(dExp) > 0.0008 ? this.explodeProgress + dExp * 0.14 : this.targetExplodeProgress;
 
       // Precompute camera trig once per frame instead of per-vertex
       this.frameCosY = Math.cos(this.yaw);
@@ -1356,7 +1356,7 @@ const { requireClick = true, showIntro = true } = Astro.props;
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--color-primary);
+    color: var(--color-primary-ink);
     background-color: var(--color-primary-soft);
     padding: 0.35rem 0.85rem;
     border-radius: 9999px;
@@ -1436,7 +1436,7 @@ const { requireClick = true, showIntro = true } = Astro.props;
   .elevation-gauge {
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    color: var(--color-primary);
+    color: var(--color-primary-ink);
     background: rgba(245, 78, 0, 0.08);
     border: 1px solid rgba(245, 78, 0, 0.2);
     padding: 0.3rem 0.65rem;
@@ -1577,7 +1577,7 @@ const { requireClick = true, showIntro = true } = Astro.props;
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--color-primary);
+    color: var(--color-primary-ink);
   }
 
   .facade-copy h3 {
@@ -1599,7 +1599,7 @@ const { requireClick = true, showIntro = true } = Astro.props;
     justify-content: center;
     padding: 0.7rem 1.4rem;
     border-radius: 8px;
-    background-color: var(--color-primary);
+    background-color: var(--color-primary-cta);
     color: #ffffff;
     font-size: 0.875rem;
     font-weight: 500;
@@ -1717,7 +1717,7 @@ const { requireClick = true, showIntro = true } = Astro.props;
     font-family: var(--font-mono);
     font-size: 0.82rem;
     font-weight: 700;
-    color: var(--color-primary);
+    color: var(--color-primary-ink);
     width: 38px;
     text-align: right;
   }
@@ -1748,7 +1748,7 @@ const { requireClick = true, showIntro = true } = Astro.props;
   .quick-btn.active {
     background-color: rgba(245, 78, 0, 0.08);
     border-color: var(--color-primary);
-    color: var(--color-primary);
+    color: var(--color-primary-ink);
     font-weight: 600;
   }
 
@@ -1756,7 +1756,7 @@ const { requireClick = true, showIntro = true } = Astro.props;
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    background-color: var(--color-primary);
+    background-color: var(--color-primary-cta);
     color: #ffffff;
     border: none;
     border-radius: 6px;
@@ -1812,7 +1812,7 @@ const { requireClick = true, showIntro = true } = Astro.props;
 
   .isolate-all-pill.active {
     background-color: var(--color-primary-soft);
-    color: var(--color-primary);
+    color: var(--color-primary-ink);
     border-color: var(--color-primary);
     font-weight: 600;
   }
@@ -1862,7 +1862,7 @@ const { requireClick = true, showIntro = true } = Astro.props;
   }
 
   .layer-tab-btn.active .tab-num {
-    color: var(--color-primary);
+    color: var(--color-primary-ink);
   }
 
   .tab-text {
@@ -1884,7 +1884,7 @@ const { requireClick = true, showIntro = true } = Astro.props;
   }
 
   .layer-tab-btn.active .tab-name {
-    color: var(--color-primary);
+    color: var(--color-primary-ink);
   }
 
   .tab-meta {
@@ -1929,7 +1929,7 @@ const { requireClick = true, showIntro = true } = Astro.props;
   .layer-index-tag {
     font-family: var(--font-mono);
     font-size: 0.72rem;
-    color: var(--color-primary);
+    color: var(--color-primary-ink);
     font-weight: 700;
   }
 
@@ -1942,7 +1942,7 @@ const { requireClick = true, showIntro = true } = Astro.props;
   .sanskrit-title {
     font-family: var(--font-devanagari);
     font-size: 1.15rem;
-    color: var(--color-primary);
+    color: var(--color-primary-ink);
     font-weight: 600;
     margin-bottom: 0.15rem;
   }
@@ -1991,7 +1991,7 @@ const { requireClick = true, showIntro = true } = Astro.props;
   .cell-v.mono {
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    color: var(--color-primary);
+    color: var(--color-primary-ink);
   }
 
   .tel-description {

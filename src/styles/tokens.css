@@ -2,14 +2,16 @@
   /* Cursor Brand Colors */
   --color-primary: #f54e00;
   --color-primary-active: #d04200;
+  --color-primary-cta: #c43d00;   /* >= 5.1:1 WCAG AA contrast with #ffffff */
+  --color-primary-ink: #b83a00;   /* >= 5.4:1 WCAG AA contrast on #f7f7f4 and #ffffff */
   --color-primary-soft: rgba(245, 78, 0, 0.12);
   --color-primary-glow: rgba(245, 78, 0, 0.35);
 
   /* Warm Ink & Editorial Text */
   --color-ink: #26251e;
-  --color-body: #5a5852;
-  --color-muted: #807d72;
-  --color-muted-soft: #a09c92;
+  --color-body: #52504a;
+  --color-muted: #5a574f;         /* >= 6.1:1 on #efeee8, #f7f7f4, #ffffff */
+  --color-muted-soft: #68655c;    /* >= 4.9:1 on #efeee8, #f7f7f4, #ffffff */
 
   /* Editorial Cream Surfaces (for Articles & Guides) */
   --color-canvas: #f7f7f4;
