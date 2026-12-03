@@ -13,6 +13,8 @@ export class SceneManager {
   private animFrameId: number | null = null;
   private lastTime: number = 0;
   private isSuspended: boolean = false;
+  private isVisibleInViewport: boolean = true;
+  private observer: IntersectionObserver | null = null;
 
   private width: number = 0;
   private height: number = 0;
@@ -63,7 +65,26 @@ export class SceneManager {
     window.addEventListener('pointermove', this.handlePointerMove, { passive: true });
 
     this.handleResize();
+    this.initViewportObserver();
     this.start();
+  }
+
+  private initViewportObserver(): void {
+    if (typeof IntersectionObserver === 'undefined') return;
+    this.observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        this.isVisibleInViewport = entry.isIntersecting;
+        if (this.isVisibleInViewport && !document.hidden) {
+          this.start();
+        } else {
+          this.stop();
+        }
+      },
+      { threshold: 0.02 }
+    );
+    this.observer.observe(this.canvas);
   }
 
   public switchAtmosphere(id: AtmosphereId): void {
@@ -117,7 +138,8 @@ export class SceneManager {
     const rect = this.canvas.getBoundingClientRect();
     this.width = rect.width || window.innerWidth;
     this.height = rect.height || window.innerHeight;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    // Cap DPR at 1.5 to reduce Canvas 2D fill-rate load by >60% on Retina/4K displays
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     this.canvas.width = Math.floor(this.width * this.dpr);
     this.canvas.height = Math.floor(this.height * this.dpr);
@@ -135,7 +157,7 @@ export class SceneManager {
   }
 
   private handleVisibility(): void {
-    if (document.hidden) {
+    if (document.hidden || !this.isVisibleInViewport) {
       this.stop();
     } else {
       this.start();
@@ -143,6 +165,7 @@ export class SceneManager {
   }
 
   public start(): void {
+    if (document.hidden || !this.isVisibleInViewport) return;
     this.isSuspended = false;
     if (!this.animFrameId) {
       this.lastTime = performance.now();
@@ -162,9 +185,15 @@ export class SceneManager {
     if (this.isSuspended) return;
 
     const delta = now - this.lastTime;
+    // Gently cap frame interval in static Trataka mode (~24fps) and 30fps baseline to keep laptops cool
+    const minInterval = this.state.motionStyle === 'still' ? 40 : 28;
+    if (delta < minInterval) {
+      this.animFrameId = requestAnimationFrame(this.loop);
+      return;
+    }
     this.lastTime = now;
 
-    // Render Active Background Scene & Sri Yantra (Text moved to lateral side HUD)
+    // Render Active Background Scene & Sri Yantra
     this.activeScene.render(this.ctx, delta, this.state);
 
     this.animFrameId = requestAnimationFrame(this.loop);
@@ -206,6 +235,8 @@ export class SceneManager {
 
   public destroy(): void {
     this.stop();
+    this.observer?.disconnect();
+    this.observer = null;
     window.removeEventListener('resize', this.handleResize);
     document.removeEventListener('visibilitychange', this.handleVisibility);
     window.removeEventListener('pointermove', this.handlePointerMove);

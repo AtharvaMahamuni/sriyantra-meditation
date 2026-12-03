@@ -118,8 +118,6 @@ export class DivineLightScene implements IVisualScene {
       ctx.beginPath();
       ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(255, 195, 90, ${alpha})`;
-      ctx.shadowColor = 'rgba(245, 100, 30, 0.3)';
-      ctx.shadowBlur = 3;
       ctx.fill();
     }
     ctx.restore();

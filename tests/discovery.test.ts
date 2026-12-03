@@ -35,6 +35,7 @@ describe("Discovery & Machine-Readable AI Standards", () => {
   it("includes sitemap entries for key SEO hubs and printable mantra guide PDF", () => {
     const sitemap = readFileSync(path.join(publicDir, "sitemap.xml"), "utf8");
     expect(sitemap).toContain("/sri-yantra-images/");
+    expect(sitemap).toContain("/sri-yantra-3d-layers/");
     expect(sitemap).toContain("/mantra-meditation/");
 
     const pdfPath = path.join(publicDir, "guides/mantra-meditation-choosing-and-using-a-mantra.pdf");

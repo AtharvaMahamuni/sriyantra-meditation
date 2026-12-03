@@ -277,7 +277,9 @@ export class SriYantraGeometry {
       ctx.fill();
     }
 
-    const blurScale = lineSolidness > 0.65 ? Math.max(0.35, 1.35 - lineSolidness) : 1.0;
+    // Keep shadowBlur disabled on stroked lines to eliminate expensive Canvas 2D Gaussian blur passes;
+    // the central radial gradient above already provides soft prana warmth at near-zero CPU cost.
+    ctx.shadowBlur = 0;
 
     // 2. LAYER 1: The Bhupura (Outer Earth Citadel with 4 T-Gates)
     const isBhupuraActive = highlightAvarana === null || highlightAvarana === 1;
@@ -288,8 +290,6 @@ export class SriYantraGeometry {
       const bZ = -38 * depth3D;
       ctx.strokeStyle = bColor;
       ctx.lineWidth = computeLineWidth(0.75, lineSolidness);
-      ctx.shadowColor = colors.lineGlow;
-      ctx.shadowBlur = 4 * glowIntensity * blurScale;
 
       this.render3DBhupura(ctx, rBhupuraInner, bZ, angleBhupura, pitch, yaw, fov, cx, cy);
       this.render3DBhupura(ctx, rBhupuraMid, bZ + 2, angleBhupura, pitch, yaw, fov, cx, cy);
@@ -299,7 +299,6 @@ export class SriYantraGeometry {
     // 3. LAYER 2: Outer Boundary Rings (3 Concentric Circles)
     ctx.strokeStyle = scaleColorAlpha(colors.circles, lineSolidness);
     ctx.lineWidth = computeLineWidth(0.55, lineSolidness);
-    ctx.shadowBlur = 3 * glowIntensity * blurScale;
     const outerCirclesZ = -28 * depth3D;
     for (let i = 0; i < 3; i++) {
       this.render3DCircle(ctx, rOuterCircles + i * (R * 0.015), outerCirclesZ + i * 2, angleOuterCircles, pitch, yaw, fov, cx, cy);
@@ -312,15 +311,12 @@ export class SriYantraGeometry {
         ? 'rgba(255, 255, 255, 0.85)'
         : scaleColorAlpha(colors.lotus16, lineSolidness);
       ctx.lineWidth = highlightAvarana === 2 ? 1.3 : computeLineWidth(0.70, lineSolidness);
-      ctx.shadowColor = colors.lineGlow;
-      ctx.shadowBlur = 5 * glowIntensity * blurScale;
       this.render3DLotus(ctx, 16, rMidCircles * 1.01, rLotus16, -18 * depth3D, angleLotus16, pitch, yaw, fov, cx, cy);
     }
 
     // 5. LAYER 4: Middle Boundary Rings (3 Concentric Circles)
     ctx.strokeStyle = scaleColorAlpha(colors.circles, lineSolidness);
     ctx.lineWidth = computeLineWidth(0.55, lineSolidness);
-    ctx.shadowBlur = 3 * glowIntensity * blurScale;
     const midCirclesZ = -8 * depth3D;
     for (let i = 0; i < 3; i++) {
       this.render3DCircle(ctx, rMidCircles + i * (R * 0.012), midCirclesZ + i * 2, angleMidCircles, pitch, yaw, fov, cx, cy);
@@ -333,15 +329,12 @@ export class SriYantraGeometry {
         ? 'rgba(255, 255, 255, 0.85)'
         : scaleColorAlpha(colors.lotus8, lineSolidness);
       ctx.lineWidth = highlightAvarana === 3 ? 1.4 : computeLineWidth(0.75, lineSolidness);
-      ctx.shadowColor = colors.lineGlow;
-      ctx.shadowBlur = 5 * glowIntensity * blurScale;
       this.render3DLotus(ctx, 8, rInnerCircles * 1.01, rLotus8, 2 * depth3D, angleLotus8, pitch, yaw, fov, cx, cy);
     }
 
     // 7. LAYER 6: Inner Concentric Circles (Mekhala)
     ctx.strokeStyle = scaleColorAlpha(colors.circles, lineSolidness);
     ctx.lineWidth = computeLineWidth(0.55, lineSolidness);
-    ctx.shadowBlur = 3 * glowIntensity * blurScale;
     const innerCirclesZ = 10 * depth3D;
     for (let i = 0; i < 3; i++) {
       this.render3DCircle(ctx, rInnerCircles + i * (R * 0.01), innerCirclesZ + i * 2, angleInnerCircles, pitch, yaw, fov, cx, cy);
@@ -378,8 +371,6 @@ export class SriYantraGeometry {
 
       ctx.strokeStyle = strokeColor;
       ctx.lineWidth = width;
-      ctx.shadowColor = isCentral ? colors.binduGlow : colors.lineGlow;
-      ctx.shadowBlur = (isCentral ? 8 : 4) * glowIntensity * blurScale;
 
       // 3 Vertices of this triangle
       const apexPt = { x: 0, y: tri.apexY * rTri };
@@ -407,9 +398,12 @@ export class SriYantraGeometry {
         ctx.stroke();
       }
 
-      // Bindu Core Glow
-      ctx.shadowColor = colors.binduGlow;
-      ctx.shadowBlur = 12 * glowIntensity;
+      // Bindu Core + Soft Halo (without expensive shadowBlur)
+      ctx.fillStyle = colors.binduGlow;
+      ctx.beginPath();
+      ctx.arc(bp.x, bp.y, bRadius * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = colors.binduCore;
       ctx.beginPath();
       ctx.arc(bp.x, bp.y, bRadius, 0, Math.PI * 2);
@@ -469,7 +463,7 @@ export class SriYantraGeometry {
     cx: number,
     cy: number
   ): void {
-    const SAMPLES = 48;
+    const SAMPLES = 36;
     const step = (Math.PI * 2) / SAMPLES;
 
     ctx.beginPath();

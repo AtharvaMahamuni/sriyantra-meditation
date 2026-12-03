@@ -7,6 +7,7 @@ Sri Yantra Meditation (https://sriyantrameditation.com) is an open web utility a
 ## Core Pages
 - [Live Meditation Visualizer](https://sriyantrameditation.com/): Distraction-free, full-screen rotating Sri Yantra with 136.1 Hz Om & ambient soundscapes, adjustable line solidness, and wake lock.
 - [Sri Yantra Images, Diagrams & Posters](https://sriyantrameditation.com/sri-yantra-images/): Download custom high-resolution 4K posters, labeled architectural diagrams, mandala wallpapers, and mathematically exact tattoo stencils in PNG and SVG.
+- [Sri Yantra 3D Layers Explorer](https://sriyantrameditation.com/sri-yantra-3d-layers/): Interactive on-demand 3D teardown simulator for exploring the 9 Avaranas and stepped Maha Meru Prastara architecture.
 - [Sacred Geometry & Concurrency Guide](https://sriyantrameditation.com/geometry/): The mathematical architecture of the 9 primary interlocking triangles, 43 secondary triangles, 9 Avaranas, and the geometric concurrency problem.
 - [How to Meditate on Sri Yantra](https://sriyantrameditation.com/meditation/): Step-by-step Bindu Trataka gazing meditation, Srishti Krama vs Samhara Krama, and physiological brainwave benefits (Alpha/Theta induction, DMN reduction).
 - [Mantra Meditation Guide & Script](https://sriyantrameditation.com/mantra-meditation/): Complete guide to mantra meditation meaning, choosing and using a mantra (with printable PDF), beginner steps, 136.1 Hz drone music, and verbatim guided script.

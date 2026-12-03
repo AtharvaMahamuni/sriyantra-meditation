@@ -7,6 +7,7 @@ const pages = [
   ["index.html", "The Living Architecture of Consciousness"],
   ["404.html", "Beyond the Nine Enclosures"],
   ["sri-yantra-images/index.html", "Sri Yantra Images, Diagrams & Custom Sacred Posters"],
+  ["sri-yantra-3d-layers/index.html", "Sri Yantra 3D Layers Explorer (9 Avaranas & Maha Meru)"],
   ["about/index.html", "About Sri Yantra Meditation"],
   ["faq/index.html", "Sri Yantra Knowledge Base"],
   ["geometry/index.html", "The Sacred Geometry of Sri Yantra: The Mathematical Concurrency of 9 Interlocking Triangles"],

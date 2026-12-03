@@ -97,8 +97,6 @@ export class QuantumAtomsScene implements IVisualScene {
       ctx.beginPath();
       ctx.arc(headProj.x, headProj.y, el.size * headProj.scale, 0, Math.PI * 2);
       ctx.fillStyle = el.color;
-      ctx.shadowColor = el.color;
-      ctx.shadowBlur = 9;
       ctx.fill();
     }
     ctx.restore();

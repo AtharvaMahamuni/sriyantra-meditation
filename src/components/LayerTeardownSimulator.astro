@@ -1,23 +1,30 @@
 ---
 // src/components/LayerTeardownSimulator.astro
 // Interactive 3D Sri Yantra Teardown Simulator: 9 Concentric Layers (Avaranas / Maha Meru Prastara)
-// Built following the teardown skill: real geometry, single input drive, subsystem isolation, auto tour, live telemetry
+// Optimized with Click-to-Launch facade and Demand-Driven 3D rendering (0% idle CPU)
+interface Props {
+  requireClick?: boolean;
+  showIntro?: boolean;
+}
+
+const { requireClick = true, showIntro = true } = Astro.props;
 ---
 
 <section class="teardown-section" id="layers-explorer" aria-label="Interactive 3D Sri Yantra Layer Teardown and Meru Simulator">
   <div class="teardown-container">
-    <!-- Section Header adhering to DESIGN.md -->
-    <div class="section-intro">
-      <div class="intro-badge">
-        <span class="mono-badge">3D Teardown • Maha Meru Prastara</span>
+    {showIntro && (
+      <div class="section-intro">
+        <div class="intro-badge">
+          <span class="mono-badge">3D Teardown • Maha Meru Prastara</span>
+        </div>
+        <h2 class="display-title teardown-title">
+          The 9 Sacred Circuits Exploded in 3D
+        </h2>
+        <p class="body-lead teardown-desc">
+          Take apart the Sri Yantra layer by layer. Explore the vertical architecture of the ancient <em>Maha Meru</em> stepped pyramid—from the foundational Earth Citadel (Bhupura) up to the dimensionless cosmic singularity (Bindu).
+        </p>
       </div>
-      <h2 class="display-title teardown-title">
-        The 9 Sacred Circuits Exploded in 3D
-      </h2>
-      <p class="body-lead teardown-desc">
-        Take apart the Sri Yantra layer by layer. Explore the vertical architecture of the ancient <em>Maha Meru</em> stepped pyramid—from the foundational Earth Citadel (Bhupura) up to the dimensionless cosmic singularity (Bindu).
-      </p>
-    </div>
+    )}
 
     <!-- Main Teardown Cockpit -->
     <div class="simulator-cockpit">
@@ -63,10 +70,34 @@
         </div>
 
         <!-- 3D Canvas Viewport -->
-        <div class="canvas-viewport" id="sim-viewport">
+        <div class="canvas-viewport" id="sim-viewport" data-require-click={requireClick ? "true" : "false"}>
           <canvas id="teardown-canvas" aria-label="Interactive 3D Sri Yantra Exploded Model"></canvas>
 
-          <div class="drag-hint" id="drag-hint">
+          {requireClick && (
+            <div class="sim-facade" id="sim-facade">
+              <svg viewBox="0 0 420 260" width="320" height="198" class="facade-svg" fill="none" aria-hidden="true">
+                <ellipse cx="210" cy="212" rx="150" ry="34" stroke="#cfcdc4" stroke-width="1.2"/>
+                <rect x="108" y="180" width="204" height="44" rx="2" transform="skewX(-18)" stroke="#c89547" stroke-width="1.2" opacity="0.55"/>
+                <ellipse cx="210" cy="176" rx="112" ry="26" stroke="#c89547" stroke-width="1.2" opacity="0.65"/>
+                <ellipse cx="210" cy="148" rx="90" ry="21" stroke="#e87b28" stroke-width="1.2" opacity="0.72"/>
+                <polygon points="210,72 280,126 140,126" stroke="#f54e00" stroke-width="1.5" opacity="0.85"/>
+                <polygon points="210,136 270,88 150,88" stroke="#f54e00" stroke-width="1.5" opacity="0.85"/>
+                <polygon points="210,56 250,94 170,94" stroke="#26251e" stroke-width="1.3" opacity="0.75"/>
+                <line x1="210" y1="36" x2="210" y2="212" stroke="#f54e00" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+                <circle cx="210" cy="36" r="5" fill="#f54e00"/>
+              </svg>
+              <div class="facade-copy">
+                <span class="facade-tag">Zero-Idle Demand 3D Engine</span>
+                <h3>Launch Interactive 3D Layer Explorer</h3>
+                <p>Inspect all 9 concentric Avaranas from Overhead, North, South, and Isometric angles on demand.</p>
+                <button type="button" id="launch-3d-btn" class="facade-launch-btn">
+                  Start Interactive 3D View
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div class="drag-hint" id="drag-hint" style={requireClick ? "display: none;" : undefined}>
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="10"/>
               <path d="M12 8v8M8 12h8"/>
@@ -434,16 +465,24 @@
     private isTouring: boolean = false;
     private tourStep: number = 0;
     private tourTimer: number | null = null;
-    private lastInteractionTime: number = Date.now();
 
     // Mouse Drag State
     private isDragging: boolean = false;
     private lastMouseX: number = 0;
     private lastMouseY: number = 0;
 
-    // Animation Loop
+    // Animation Loop (Demand-Driven)
     private animFrameId: number | null = null;
-    private lastFrameTime: number = performance.now();
+    private needsRender: boolean = true;
+    private isVisible: boolean = true;
+    private lastElevText: string = '';
+    private observer: IntersectionObserver | null = null;
+
+    // Cached per-frame camera trig
+    private frameCosY: number = 1;
+    private frameSinY: number = 0;
+    private frameCosP: number = 1;
+    private frameSinP: number = 0;
 
     constructor() {
       const c = document.getElementById('teardown-canvas') as HTMLCanvasElement;
@@ -454,20 +493,43 @@
       this.ctx = context;
 
       this.resize();
-      window.addEventListener('resize', () => this.resize());
+      window.addEventListener('resize', () => {
+        this.resize();
+        this.requestRender();
+      });
 
       this.initInteractions();
       this.initUIControls();
-      this.startLoop();
+      this.initVisibilityObserver();
 
-      // Initial telemetry sync
+      // Initial telemetry sync & first static frame
       this.updateTelemetry(1);
+      this.requestRender();
+    }
+
+    private initVisibilityObserver(): void {
+      if (typeof IntersectionObserver === 'undefined') return;
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          this.isVisible = entry.isIntersecting;
+          if (!this.isVisible && this.isTouring) {
+            this.stopAutoTour();
+          } else if (this.isVisible) {
+            this.requestRender();
+          }
+        },
+        { threshold: 0.02 }
+      );
+      this.observer.observe(this.canvas);
     }
 
     private resize(): void {
       const parent = this.canvas.parentElement;
       if (!parent) return;
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Cap DPR at 1.5 for crisp lines with ~44% lower pixel fill cost on Retina displays
+      this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const rect = parent.getBoundingClientRect();
       const w = Math.floor(rect.width);
       const h = Math.floor(rect.height || 540);
@@ -476,6 +538,13 @@
       this.canvas.height = h * this.dpr;
       this.canvas.style.width = `${w}px`;
       this.canvas.style.height = `${h}px`;
+    }
+
+    public requestRender(): void {
+      this.needsRender = true;
+      if (!this.animFrameId && this.isVisible) {
+        this.animFrameId = requestAnimationFrame((t) => this.loop(t));
+      }
     }
 
     private initInteractions(): void {
@@ -487,9 +556,9 @@
         this.isDragging = true;
         this.lastMouseX = e.clientX;
         this.lastMouseY = e.clientY;
-        this.lastInteractionTime = Date.now();
         if (this.isTouring) this.stopAutoTour();
         cvs.setPointerCapture(e.pointerId);
+        this.requestRender();
       });
 
       cvs.addEventListener('pointermove', (e) => {
@@ -498,11 +567,11 @@
         const dy = e.clientY - this.lastMouseY;
         this.lastMouseX = e.clientX;
         this.lastMouseY = e.clientY;
-        this.lastInteractionTime = Date.now();
 
         // Natural object-grab swipe direction (inverted to match intuitive physical manipulation)
         this.targetYaw -= dx * 0.007;
         this.targetPitch = Math.max(-Math.PI * 0.48, Math.min(Math.PI * 0.48, this.targetPitch - dy * 0.007));
+        this.requestRender();
       });
 
       const stopDrag = () => {
@@ -514,17 +583,15 @@
       // Highly Responsive Wheel Zoom on Viewport Container (Cross-Browser Normalized)
       const handleWheel = (e: WheelEvent) => {
         e.preventDefault();
-        this.lastInteractionTime = Date.now();
         if (this.isTouring) this.stopAutoTour();
 
-        // Normalize delta across all browser engines (DOM_DELTA_PIXEL, DOM_DELTA_LINE, DOM_DELTA_PAGE)
         const rawDelta = e.deltaMode === 1 ? e.deltaY * 30 : (e.deltaMode === 2 ? e.deltaY * 300 : e.deltaY);
         const sign = Math.sign(rawDelta);
-        // Guarantee clear perceptible step per wheel notch (at least +/- 0.08 per tick)
         const step = Math.max(0.08, Math.min(0.24, Math.abs(rawDelta) * 0.0025));
         const zoomDelta = -sign * step;
 
         this.targetZoom = Math.max(0.35, Math.min(3.5, this.targetZoom + zoomDelta));
+        this.requestRender();
       };
 
       viewport?.addEventListener('wheel', handleWheel, { passive: false });
@@ -532,22 +599,19 @@
     }
 
     private initUIControls(): void {
-      // Explode Slider
       const slider = document.getElementById('explode-slider') as HTMLInputElement | null;
       const sliderText = document.getElementById('explode-percent-text');
       slider?.addEventListener('input', () => {
-        this.lastInteractionTime = Date.now();
         if (this.isTouring) this.stopAutoTour();
         const val = parseInt(slider.value, 10);
         this.targetExplodeProgress = val / 100;
         if (sliderText) sliderText.textContent = `${val}%`;
+        this.requestRender();
       });
 
-      // Quick Explode Buttons
       const quickBtns = document.querySelectorAll('.quick-btn');
       quickBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-          this.lastInteractionTime = Date.now();
           if (this.isTouring) this.stopAutoTour();
           quickBtns.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
@@ -556,55 +620,52 @@
           this.targetExplodeProgress = val / 100;
           if (slider) slider.value = String(val);
           if (sliderText) sliderText.textContent = `${val}%`;
+          this.requestRender();
         });
       });
 
-      // Camera Presets
       const camBtns = document.querySelectorAll('.cam-btn:not(.reset)');
       camBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-          this.lastInteractionTime = Date.now();
           if (this.isTouring) this.stopAutoTour();
           camBtns.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
 
           const cam = btn.getAttribute('data-cam');
           this.applyCameraPreset(cam);
+          this.requestRender();
         });
       });
 
-      // Reset Cam Button
       document.getElementById('sim-reset-cam-btn')?.addEventListener('click', () => {
         this.applyCameraPreset('isometric');
         this.targetZoom = 1.0;
+        this.requestRender();
       });
 
-      // Zoom In / Out / Reset Buttons
       document.getElementById('zoom-in-btn')?.addEventListener('click', (e) => {
         e.stopPropagation();
-        this.lastInteractionTime = Date.now();
         this.targetZoom = Math.min(3.5, this.targetZoom + 0.22);
+        this.requestRender();
       });
 
       document.getElementById('zoom-out-btn')?.addEventListener('click', (e) => {
         e.stopPropagation();
-        this.lastInteractionTime = Date.now();
         this.targetZoom = Math.max(0.35, this.targetZoom - 0.22);
+        this.requestRender();
       });
 
       document.getElementById('zoom-reset-btn')?.addEventListener('click', (e) => {
         e.stopPropagation();
-        this.lastInteractionTime = Date.now();
         this.targetZoom = 1.0;
+        this.requestRender();
       });
 
-      // Prominent All 9 Layers Selector Tabs
       const layerTabs = document.querySelectorAll('.layer-tab-btn');
       const allBtn = document.getElementById('isolate-all-btn');
 
       layerTabs.forEach((btn) => {
         btn.addEventListener('click', () => {
-          this.lastInteractionTime = Date.now();
           if (this.isTouring) this.stopAutoTour();
           layerTabs.forEach(b => b.classList.remove('active'));
           allBtn?.classList.remove('active');
@@ -613,18 +674,18 @@
           const lId = parseInt(btn.getAttribute('data-layer') || '1', 10);
           this.isolatedLayer = lId;
           this.updateTelemetry(lId);
+          this.requestRender();
         });
       });
 
       allBtn?.addEventListener('click', () => {
-        this.lastInteractionTime = Date.now();
         layerTabs.forEach(b => b.classList.remove('active'));
         allBtn.classList.add('active');
         this.isolatedLayer = null;
         this.updateTelemetry(1);
+        this.requestRender();
       });
 
-      // Auto Tour Start / Stop
       document.getElementById('start-tour-btn')?.addEventListener('click', () => {
         this.startAutoTour();
       });
@@ -739,6 +800,7 @@
       }
       this.targetZoom = 0.92 + (layerIndex / 9) * 0.35;
       this.targetExplodeProgress = 0.60;
+      this.requestRender();
 
       this.tourStep++;
       this.tourTimer = window.setTimeout(() => {
@@ -773,20 +835,22 @@
       if (descEl) descEl.textContent = data.desc;
     }
 
-    private startLoop(): void {
-      const loop = (time: number) => {
-        if (time < this.lastFrameTime) this.lastFrameTime = time;
-        this.lastFrameTime = time;
+    private loop(time: number): void {
+      this.animFrameId = null;
+      if (!this.isVisible) return;
 
-        // Teardown Skill Rule: 25s of quiet activates gentle ambient orbit drift
-        if (!this.isTouring && !this.isDragging && Date.now() - this.lastInteractionTime > 25000) {
-          this.targetYaw += 0.0015;
-        }
+      this.render(time * 0.001);
 
-        this.render(time * 0.001);
-        this.animFrameId = requestAnimationFrame(loop);
-      };
-      this.animFrameId = requestAnimationFrame(loop);
+      const isSettling =
+        Math.abs(this.targetPitch - this.pitch) > 0.0005 ||
+        Math.abs(this.targetYaw - this.yaw) > 0.0005 ||
+        Math.abs(this.targetZoom - this.zoom) > 0.0005 ||
+        Math.abs(this.targetExplodeProgress - this.explodeProgress) > 0.0005;
+
+      if (isSettling || this.isDragging || this.isTouring || this.needsRender) {
+        this.needsRender = false;
+        this.animFrameId = requestAnimationFrame((t) => this.loop(t));
+      }
     }
 
     public destroy(): void {
@@ -794,6 +858,8 @@
         cancelAnimationFrame(this.animFrameId);
         this.animFrameId = null;
       }
+      this.observer?.disconnect();
+      this.observer = null;
       this.stopAutoTour();
     }
 
@@ -804,22 +870,13 @@
       cx: number,
       cy: number
     ): { x: number; y: number; z: number; scale: number } {
-      const cosY = Math.cos(this.yaw);
-      const sinY = Math.sin(this.yaw);
-      const cosP = Math.cos(this.pitch);
-      const sinP = Math.sin(this.pitch);
+      // Uses precomputed frame trig (frameCosY, frameSinY, frameCosP, frameSinP)
+      const rx = x * this.frameCosY - y * this.frameSinY;
+      const ry = x * this.frameSinY + y * this.frameCosY;
 
-      // 1. Yaw rotation (around vertical Z axis)
-      const rx = x * cosY - y * sinY;
-      const ry = x * sinY + y * cosY;
+      const ry2 = ry * this.frameCosP - z * this.frameSinP;
+      const rz2 = ry * this.frameSinP + z * this.frameCosP;
 
-      // 2. Pitch rotation (tilt angle)
-      const ry2 = ry * cosP - z * sinP;
-      const rz2 = ry * sinP + z * cosP;
-
-      // 3. True Perspective division:
-      // Camera sits at +effFov looking at origin.
-      // Points closer to viewer (positive rz2) have smaller cameraDistance, hence LARGER scale!
       const effFov = this.fov * this.zoom;
       const cameraDist = effFov - rz2;
       const scale = cameraDist > 25 ? effFov / cameraDist : effFov / 25;
@@ -837,17 +894,29 @@
       const w = this.canvas.width;
       const h = this.canvas.height;
 
-      // Smooth physics damping toward targets
-      this.pitch += (this.targetPitch - this.pitch) * 0.09;
-      this.yaw += (this.targetYaw - this.yaw) * 0.09;
-      this.zoom += (this.targetZoom - this.zoom) * 0.09;
-      this.explodeProgress += (this.targetExplodeProgress - this.explodeProgress) * 0.09;
+      // Smooth physics damping toward targets; snap cleanly once close so loop can sleep at 0% CPU
+      const dPitch = this.targetPitch - this.pitch;
+      const dYaw = this.targetYaw - this.yaw;
+      const dZoom = this.targetZoom - this.zoom;
+      const dExp = this.targetExplodeProgress - this.explodeProgress;
 
-      // Update elevation gauge display
-      const totalElevation = (this.explodeProgress * 320.0).toFixed(1);
-      const elevGauge = document.getElementById('elevation-gauge');
-      if (elevGauge) {
-        elevGauge.textContent = `Meru Elevation: ${totalElevation} mm`;
+      this.pitch = Math.abs(dPitch) > 0.0004 ? this.pitch + dPitch * 0.14 : this.targetPitch;
+      this.yaw = Math.abs(dYaw) > 0.0004 ? this.yaw + dYaw * 0.14 : this.targetYaw;
+      this.zoom = Math.abs(dZoom) > 0.0004 ? this.zoom + dZoom * 0.14 : this.targetZoom;
+      this.explodeProgress = Math.abs(dExp) > 0.0004 ? this.explodeProgress + dExp * 0.14 : this.targetExplodeProgress;
+
+      // Precompute camera trig once per frame instead of per-vertex
+      this.frameCosY = Math.cos(this.yaw);
+      this.frameSinY = Math.sin(this.yaw);
+      this.frameCosP = Math.cos(this.pitch);
+      this.frameSinP = Math.sin(this.pitch);
+
+      // Update elevation gauge DOM only when value text changes
+      const nextElevText = `Meru Elevation: ${(this.explodeProgress * 320.0).toFixed(1)} mm`;
+      if (nextElevText !== this.lastElevText) {
+        this.lastElevText = nextElevText;
+        const elevGauge = document.getElementById('elevation-gauge');
+        if (elevGauge) elevGauge.textContent = nextElevText;
       }
 
       ctx.save();
@@ -970,18 +1039,13 @@
 
       const alpha = isDimmed ? 0.14 : (isIsolated ? 1.0 : 0.85);
       const strokeColor = isIsolated ? '#f54e00' : (isDimmed ? '#a09c92' : layer.color);
-      const lineWidth = isIsolated ? 2.0 : (isDimmed ? 0.6 : 1.1);
+      const lineWidth = isIsolated ? 2.2 : (isDimmed ? 0.6 : 1.1);
 
       ctx.strokeStyle = strokeColor;
       ctx.fillStyle = isIsolated ? 'rgba(245, 78, 0, 0.05)' : 'rgba(200, 150, 75, 0.02)';
       ctx.lineWidth = lineWidth;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
-
-      if (isIsolated) {
-        ctx.shadowColor = 'rgba(245, 78, 0, 0.35)';
-        ctx.shadowBlur = 10;
-      }
 
       // Draw specific geometry for each Avarana
       switch (layer.id) {
@@ -1213,13 +1277,52 @@
     }
   }
 
-  // Initialize on DOM ready
+  // Initialize eagerly or lazily behind the Click-to-Launch facade
   document.addEventListener('DOMContentLoaded', () => {
-    try {
-      new TeardownSimulator();
-    } catch (err) {
-      console.warn('[Teardown Simulator] Init error:', err);
+    const viewport = document.getElementById('sim-viewport');
+    const facade = document.getElementById('sim-facade');
+    const dragHint = document.getElementById('drag-hint');
+    const requireClick = viewport?.getAttribute('data-require-click') === 'true';
+
+    let sim: TeardownSimulator | null = null;
+    const bootSimulator = () => {
+      if (sim) return sim;
+      try {
+        sim = new TeardownSimulator();
+        facade?.remove();
+        if (dragHint) dragHint.style.display = 'flex';
+      } catch (err) {
+        console.warn('[Teardown Simulator] Init error:', err);
+      }
+      return sim;
+    };
+
+    if (!requireClick) {
+      bootSimulator();
+      return;
     }
+
+    document.getElementById('launch-3d-btn')?.addEventListener('click', () => {
+      bootSimulator();
+    });
+
+    // Clicking any layer tab, camera preset, zoom button, slider, or tour before launching boots and executes cleanly
+    const wakeTriggers = document.querySelectorAll(
+      '.layer-tab-btn, #isolate-all-btn, .cam-btn, .zoom-btn, .quick-btn, #explode-slider, #start-tour-btn'
+    );
+    wakeTriggers.forEach((el) => {
+      el.addEventListener(
+        'click',
+        () => {
+          if (!sim) {
+            bootSimulator();
+            // Re-dispatch so the clicked button's newly registered handler executes on first click
+            requestAnimationFrame(() => (el as HTMLElement).click());
+          }
+        },
+        { once: true, capture: true }
+      );
+    });
   });
 </script>
 
@@ -1440,6 +1543,73 @@
     width: 100%;
     height: 100%;
     display: block;
+  }
+
+  .sim-facade {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    padding: 2rem;
+    text-align: center;
+    background: radial-gradient(circle at center, #ffffff 0%, #fafaf7 70%, #f2f1ec 100%);
+  }
+
+  .facade-svg {
+    max-width: 280px;
+    height: auto;
+  }
+
+  .facade-copy {
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .facade-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-primary);
+  }
+
+  .facade-copy h3 {
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .facade-copy p {
+    font-size: 0.875rem;
+    color: var(--color-body);
+    line-height: 1.5;
+    margin-bottom: 0.5rem;
+  }
+
+  .facade-launch-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.7rem 1.4rem;
+    border-radius: 8px;
+    background-color: var(--color-primary);
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .facade-launch-btn:hover {
+    background-color: var(--color-primary-active);
+    transform: translateY(-1px);
   }
 
   .drag-hint {

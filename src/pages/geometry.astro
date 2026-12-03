@@ -1,9 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
-import LayerTeardownSimulator from '../components/LayerTeardownSimulator.astro';
 import Footer from '../components/Footer.astro';
-import { url } from '../lib/site';
+import { url, SITE_ORIGIN, AUTHOR_NAME, AUTHOR_TWITTER } from '../lib/site';
+
+const canonicalPath = '/geometry/';
+const siteRoot = Astro.site ?? SITE_ORIGIN;
+const pageUrl = new URL(url(canonicalPath), siteRoot).href;
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "The Sacred Geometry of Sri Yantra: Concurrency, 43 Triangles & 9 Avaranas",
+  "description": "Mathematical breakdown of the Sri Yantra: 9 primary interlocking triangles, 43 secondary polygons, the Concurrency Problem, golden ratio proportions, and 9 Avaranas.",
+  "author": {
+    "@type": "Person",
+    "name": AUTHOR_NAME,
+    "url": new URL(url('/about/'), siteRoot).href,
+    "sameAs": [AUTHOR_TWITTER]
+  },
+  "mainEntityOfPage": pageUrl
+};
 ---
 
 <BaseLayout
@@ -13,6 +30,8 @@ import { url } from '../lib/site';
   isDark={false}
 >
   <Header isDark={false} />
+
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
 
   <main class="article-page">
     <article class="article-container">
@@ -141,7 +160,7 @@ import { url } from '../lib/site';
 
         <h2>4. The 9 Avaranas (Concentric Circuits)</h2>
         <p>
-          The complete Sri Yantra is partitioned into 9 circuits (*Nava Avaranas*). In traditional meditation, the practitioner journeys from the outside physical layer inward to the center:
+          The complete Sri Yantra is partitioned into 9 circuits (<em>Nava Avaranas</em>). In traditional meditation, the practitioner journeys from the outside physical layer inward to the center:
         </p>
         <ol>
           <li><strong>Trailokya Mohana Chakra (Bhupura)</strong>: The 3-lined square citadel with 4 cardinal T-gates. Represents the earth element and sensory boundary.</li>
@@ -154,20 +173,21 @@ import { url } from '../lib/site';
           <li><strong>Sarva Siddhiprada Chakra</strong>: The innermost downward triangle.</li>
           <li><strong>Sarvanandamaya Chakra (Bindu)</strong>: The central dimensionless point of pure, unconditioned bliss.</li>
         </ol>
-      </div>
-    </article>
 
-    <!-- Interactive 3D Layer Teardown Section (Full Width) -->
-    <LayerTeardownSimulator />
+        <h2>5. Golden Ratio (&phi;) Claims vs True Concurrency Proportions</h2>
+        <p>
+          Popular writing often links the Sri Yantra loosely to the Fibonacci golden ratio (&phi; &approx; 1.618). In strict Euclidean analysis (such as Gérard Huet&rsquo;s 2002 geometric solver and Alexey Pavlov&rsquo;s numerical models), the exact angles of a spherical-free flat Sri Yantra are governed by <strong>non-linear polynomial concurrency equations</strong> rather than pure &phi; ratios—producing apex angles whose proportions sit naturally near golden harmonics when enclosed cleanly in a unit circle.
+        </p>
 
-    <article class="article-container">
-      <div class="article-content">
         <div class="cta-box">
-          <h3>Experience the Geometry in Real-Time</h3>
+          <h3>Inspect All 9 Layers in Interactive 3D</h3>
           <p>
-            Watch the 9 circuits rotate and breathe in 60FPS with our interactive visualizer and 136.1 Hz Om drone.
+            Open our dedicated, lightweight 3D Layers Explorer to take apart the <em>Maha Meru</em> pyramid layer by layer, or download our annotated architectural diagram poster.
           </p>
-          <a href={url("/")} class="cta-btn">Open Live Meditation Visualizer</a>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1.25rem;">
+            <a href={url("/sri-yantra-3d-layers/")} class="cta-btn" style="margin-top: 0;">Launch 3D Layers Explorer →</a>
+            <a href={url("/sri-yantra-images/#diagram")} class="cta-btn-secondary">View Annotated Diagram</a>
+          </div>
         </div>
       </div>
     </article>
@@ -353,5 +373,20 @@ import { url } from '../lib/site';
 
   .cta-btn:hover {
     background-color: var(--color-primary-active);
+  }
+
+  .cta-btn-secondary {
+    display: inline-block;
+    padding: 0.75rem 1.4rem;
+    border-radius: 6px;
+    border: 1px solid var(--color-hairline-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-weight: 500;
+    transition: border-color 0.2s var(--ease-calm);
+  }
+
+  .cta-btn-secondary:hover {
+    border-color: var(--color-ink);
   }
 </style>
